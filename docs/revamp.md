@@ -66,3 +66,7 @@ The stage tries a lower resolution on slow devices and keeps it only if it helps
 - Colours are stored in the shapes, so a whole cat needs only a few materials. Do not add materials by hand, use `kit.add`.
 - Waiting cats are pictures (`sketchPictures.ts`), refreshed in turns. Only the front cat is drawn on every frame.
 - Test on an Intel graphics card, not only on a gaming one. Many visitors have one.
+
+## Progress log
+
+- **Security** (`feature/security`): `npm audit` went from 21 issues (2 critical) to 0. Next.js 16.1.6 → 16.5.3, the rest are small updates inside the lock file. No major upgrades.
