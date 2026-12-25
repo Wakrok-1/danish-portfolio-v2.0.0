@@ -14,15 +14,20 @@ export function createStats(renderer: THREE.WebGLRenderer) {
 
   let frames = 0;
   let since = performance.now();
+  let last = since;
+  let slowest = 0;
   return {
     frame() {
       frames++;
       const now = performance.now();
-      if (now - since < 500) return;
+      slowest = Math.max(slowest, now - last);
+      last = now;
+      if (now - since < 1000) return;
       const fps = Math.round((frames * 1000) / (now - since));
       const { calls, triangles } = renderer.info.render;
-      box.textContent = `${fps} fps · resolution x${renderer.getPixelRatio().toFixed(2)}\n${calls} draws · ${Math.round(triangles / 1000)}k triangles\n${gpu}`;
+      box.textContent = `${fps} fps · slowest frame ${Math.round(slowest)} ms · resolution x${renderer.getPixelRatio().toFixed(2)}\n${calls} draws · ${Math.round(triangles / 1000)}k triangles\n${gpu}`;
       frames = 0;
+      slowest = 0;
       since = now;
     },
     remove: () => box.remove(),

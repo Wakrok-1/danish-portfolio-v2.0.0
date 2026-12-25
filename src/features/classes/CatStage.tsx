@@ -25,7 +25,12 @@ export default function CatStage({ active, onPick }: { active: number; onPick: (
         const { createStage } = await import("./three/stage");
         if (gone) return;
         try {
-          stage.current = createStage(el, latest.current.active, (i) => latest.current.onPick(i));
+          const made = await createStage(el, latest.current.active, (i) => latest.current.onPick(i));
+          if (gone) made.dispose();
+          else {
+            stage.current = made;
+            made.pick(latest.current.active); // someone may have picked another one while it was loading
+          }
         } catch (error) {
           console.warn("The 3D stage could not start, the text still works.", error);
         }

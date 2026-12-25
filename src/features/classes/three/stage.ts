@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { classes } from "@/data/classes";
 import { createCat } from "./cats";
 import type { SharedUniforms, Vec3 } from "./material";
+import { createSketchPictures } from "./sketchPictures";
 import { createStats } from "./stats";
 import { PAINTED, PAINT_DELAY, PAINT_SPEED, SKETCH } from "./timing";
 
@@ -33,13 +34,21 @@ const LONG_AGO = 99;
 const follow = (a: number, b: number, speed: number, dt: number) => a + (b - a) * (1 - Math.exp(-speed * dt));
 const clamp = (n: number, low = 0, high = 1) => Math.min(high, Math.max(low, n));
 
-export function createStage(canvas: HTMLCanvasElement, first: number, onPick: (index: number) => void): Stage {
+/** Lets the browser draw and scroll in between two heavy steps */
+const breathe = () => new Promise<void>((done) => setTimeout(done, 0));
+
+/** Frames between two new sketch pictures. Each waiting cat gets its turn. */
+const SKETCH_EVERY = 6;
+
+export async function createStage(canvas: HTMLCanvasElement, first: number, onPick: (index: number) => void): Promise<Stage> {
   const root = document.documentElement;
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const density = window.devicePixelRatio || 1;
   // very sharp screens hide jagged edges by themselves, so they skip the extra smoothing
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: density < 2, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(density, 1.5));
+  renderer.autoClear = false;
+  renderer.info.autoReset = false;
   const stats = createStats(renderer);
 
   const scene = new THREE.Scene();
@@ -50,12 +59,19 @@ export function createStage(canvas: HTMLCanvasElement, first: number, onPick: (i
     rim: { value: new THREE.Color("#c9b4ff") },
     res: { value: new THREE.Vector2(1, 1) },
   };
-  const cats = classes.map((item) => createCat(item, shared));
-  cats.forEach((cat) => scene.add(cat.holder));
+  const cats: ReturnType<typeof createCat>[] = [];
+  for (const item of classes) {
+    cats.push(createCat(item, shared));
+    scene.add(cats[cats.length - 1].holder);
+    await breathe(); // one cat at a time, so scrolling never freezes
+  }
 
   const disc = new THREE.Mesh(new THREE.CircleGeometry(1.72, 96), new THREE.MeshBasicMaterial({ color: classes[first].accent }));
   disc.position.set(0, 1.38, -1.1);
-  scene.add(disc);
+  const backdrop = new THREE.Scene();
+  backdrop.add(disc);
+  const pictures = createSketchPictures(renderer, camera, cats.length);
+  await renderer.compileAsync(scene, camera); // prepare the graphics card before the section is reached
 
   let slots = WIDE;
   let current = -1; // nobody is picked until the section is on screen
@@ -70,6 +86,9 @@ export function createStage(canvas: HTMLCanvasElement, first: number, onPick: (i
   let request = 0;
   let last = 0;
   let time = 0;
+  let count = 0; // frames drawn
+  let refresh = -1; // the waiting cat that gets a new picture in this frame
+  let pixelsPerUnit = 0;
   let spin = 0; // how far the visitor turned the front cat
   let spinSpeed = 0;
   const look = { x: 0, y: 0 };
@@ -106,6 +125,7 @@ export function createStage(canvas: HTMLCanvasElement, first: number, onPick: (i
   const readTheme = () => {
     shared.paper.value.set(getComputedStyle(root).getPropertyValue("--bg").trim());
     shared.pen.value.set(root.dataset.theme === "light" ? "#5a45a8" : "#b9add6");
+    pictures.refreshAll();
     wake();
   };
 
@@ -120,7 +140,13 @@ export function createStage(canvas: HTMLCanvasElement, first: number, onPick: (i
     camera.position.set(0, 2, wide ? Math.max(11.2, 17.36 / camera.aspect) : Math.max(10.6, 9.4 / camera.aspect));
     camera.lookAt(0, 1.12, 0);
     // on wide screens the text sits on the right, so move the picture to the left
-    camera.setViewOffset(width, height, wide ? width * 0.19 : 0, height * (wide ? 0.025 : 0.015), width, height);
+    const shiftX = wide ? width * 0.19 : 0;
+    const shiftY = height * (wide ? 0.025 : 0.015);
+    camera.setViewOffset(width, height, shiftX, shiftY, width, height);
+    camera.updateMatrixWorld();
+    pictures.resize(width, height, shiftX, shiftY);
+    // size of one unit at the depth where the sketches wait
+    pixelsPerUnit = height / (2 * Math.tan((camera.fov * Math.PI) / 360) * (camera.position.z + 0.95));
     wake();
   };
 
@@ -142,8 +168,19 @@ export function createStage(canvas: HTMLCanvasElement, first: number, onPick: (i
     else if (front) s.reveal = Math.min(PAINTED, s.reveal + (s.since > PAINT_DELAY ? dt * PAINT_SPEED : 0));
     else s.reveal = Math.max(SKETCH, s.reveal - dt * 6);
 
+    // a waiting cat that has arrived is shown as a picture
     const float = calm ? 0 : Math.sin(time * 1.1 + i * 1.7) * 0.05 * (front ? 0.35 : 1);
-    cat.holder.position.set(s.x, s.y + float, s.z);
+    const arrived = Math.abs(s.x - slot.at[0]) + Math.abs(s.y - slot.at[1]) + Math.abs(s.z - slot.at[2]) < 0.01;
+    const resting = current >= 0 && !front && arrived && s.reveal === SKETCH;
+    const useOld = resting && pictures.ready(i) && i !== refresh;
+    const useNew = resting && i === refresh;
+    pictures.show(i, false);
+    cat.holder.visible = !useOld;
+    if (useOld) {
+      pictures.show(i, true, float * pixelsPerUnit);
+      return;
+    }
+    cat.holder.position.set(s.x, s.y + (useNew ? 0 : float), s.z);
     cat.holder.scale.setScalar(s.size);
     cat.holder.rotation.y = s.turn + (front ? spin : 0);
 
@@ -168,6 +205,24 @@ export function createStage(canvas: HTMLCanvasElement, first: number, onPick: (i
     cat.uniforms.reveal.value = s.reveal;
     cat.holder.updateMatrixWorld(true);
     cat.uniforms.toCat.value.copy(cat.holder.matrixWorld).invert();
+    if (!useNew) return;
+
+    const hidden = cats.filter((other) => other !== cat && other.holder.visible);
+    hidden.forEach((other) => (other.holder.visible = false));
+    pictures.capture(i, scene, { x: s.x, y: s.y, z: s.z, size: s.size }, shared.res.value);
+    hidden.forEach((other) => (other.holder.visible = true));
+    cat.holder.visible = false;
+    pictures.show(i, true, float * pixelsPerUnit);
+  }
+
+  /** Missing pictures first, one per frame. After that they take turns. */
+  function nextPicture() {
+    count++;
+    const waiting = cats.map((_, i) => i).filter((i) => i !== current);
+    const missing = waiting.find((i) => !pictures.ready(i));
+    if (missing !== undefined) return missing;
+    if (calm || count % SKETCH_EVERY) return -1;
+    return waiting[(count / SKETCH_EVERY) % waiting.length];
   }
 
   function frame(now: number) {
@@ -183,12 +238,18 @@ export function createStage(canvas: HTMLCanvasElement, first: number, onPick: (i
       spinSpeed *= Math.exp(-3 * dt);
       spin = follow(spin, 0, 1.6, dt);
     }
+    renderer.info.reset();
+    refresh = nextPicture();
     cats.forEach((_, i) => moveCat(i, dt));
     if (current >= 0) {
       disc.material.color.lerp(cats[current].accent, 1 - Math.exp(-5 * dt));
       const grow = 1 - (1 - clamp(state[current].since / 0.7)) ** 3;
       disc.scale.setScalar(calm ? 1 : 0.86 + 0.14 * grow + Math.sin(grow * Math.PI) * 0.05);
     }
+    // back to front: circle, waiting sketches, then the cats
+    renderer.clear();
+    renderer.render(backdrop, camera);
+    pictures.draw();
     renderer.render(scene, camera);
     stats?.frame();
     if (visible && (!calm || time < 1.5)) wake();
@@ -288,6 +349,11 @@ export function createStage(canvas: HTMLCanvasElement, first: number, onPick: (i
         o.geometry.dispose();
         (o.material as THREE.Material).dispose();
       });
+      backdrop.traverse((o) => {
+        if (o instanceof THREE.Mesh) o.geometry.dispose();
+      });
+      disc.material.dispose();
+      pictures.dispose();
       renderer.dispose();
     },
   };
