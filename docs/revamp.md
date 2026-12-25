@@ -1,0 +1,55 @@
+# Revamp notes
+
+What was decided, so the work can continue from any tool.
+
+## Workflow
+
+- One section at a time: requirements → preview → feedback → build → next section.
+- Branches: `feature/*` → pull request → `develop` → `main`. Never commit to `main` directly.
+- The only commit author is Wakrok-1. No co-author lines.
+- Small files with one job each. Text lives in `src/data`, never inside components.
+
+## Style
+
+- A game feeling: start menu (landing), choose a class (What I do), weapon wheel (Projects).
+- Shared effect: things start as a **line sketch** and turn to colour with an **azure edge**.
+- Dark is the default, light must look just as finished. Colours come from the tokens in `globals.css`.
+- All characters are original designs. No existing characters, logos or costumes.
+- Must work with reduced motion, with no WebGL, on phones and in page view (`/page`).
+
+## Sections
+
+| Section    | Status                                                             |
+| ---------- | ------------------------------------------------------------------ |
+| Landing    | Done                                                               |
+| What I do  | In progress, see below                                             |
+| Projects   | Next: one GTA-style wheel, one slice per project                   |
+| Experience | New. Keep company work general, no internal data                   |
+| Tech stack | Review the skill levels                                            |
+| Contact    | New                                                                |
+
+The CV PDF is still missing: put it in `public/` and set `cvUrl` in `src/data/profile.ts`.
+
+## The four cats
+
+Folder: `src/features/classes/three/cats`. One file per cat, `baseCat.ts` is the shared body.
+
+| Class      | File          | Breed                      | Gear and entrance                                                                 | Status |
+| ---------- | ------------- | -------------------------- | --------------------------------------------------------------------------------- | ------ |
+| Full Stack | `builder.ts`  | Maine Coon, brown tabby    | Work suit made from his stack clicks on part by part, hard hat last               | Done   |
+| AI         | `voice.ts`    | Orange Bengal, spotted     | Rides in on a sound wave like a surfboard, flips, lands beside his robot friend   | To do  |
+| ML         | `wizard.ts`   | Siamese, cream, blue eyes  | Neural network as a big constellation orbiting behind him, light runs through it  | To do  |
+| Data       | `explorer.ts` | Persian, blue and white    | Opens a glowing 3D map table, routes light up, chart bars rise from the map       | To do  |
+
+"To do" cats still use the plain black coat.
+
+### How to change a cat
+
+- **Units:** feet at y = 0, a cat is about 2.2 tall, +x is right on screen, +z is towards the viewer.
+- **Colours:** edit the `Coat` at the top of the cat's file.
+- **Add a part:** `kit.add(parent, shape, color, { position, rotation, scale })`. Shapes are in `shapes.ts`.
+- **Fur:** use `tuft()`, a few chunky tufts, not many thin hairs.
+- **Animate:** put the parts in a `group()` and move that group in `tick(time, since)`. `since` is the
+  seconds since the cat was picked, and `Infinity` while it waits as a sketch.
+- **Move a single part directly:** give it `live: true`, otherwise it is merged with its neighbours for speed.
+- **Suit-up timing:** in `builder.ts`, the number after the parent in `part(cat.body, 1.25, ...)` is the second it lands.
