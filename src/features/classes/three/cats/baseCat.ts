@@ -45,8 +45,9 @@ export const HAT_EARS: EarPose = { x: 0.49, y: 0.27, tilt: 0.66 };
 
 export interface Coat {
   fur: string;
-  /** Belly and muzzle */
+  /** Belly, and the muzzle if it has no colour of its own */
   light: string;
+  muzzle?: string;
   paws?: string;
   ears?: string;
   tail?: string;
@@ -135,7 +136,7 @@ export function createBaseCat(kit: Kit, options: BaseCatOptions) {
   });
 
   for (const x of [-1, 1]) {
-    kit.add(head, ball(), coat.light, { position: [x * 0.115, -0.17, 0.42 * muzzle], scale: [0.15, 0.115, 0.12], line: 0 });
+    kit.add(head, ball(), coat.muzzle ?? coat.light, { position: [x * 0.115, -0.17, 0.42 * muzzle], scale: [0.15, 0.115, 0.12], line: 0 });
 
     const eye = group(head, [x * 0.225, 0.045, 0.405], [0, x * 0.3, 0]);
     kit.add(eye, ball(), "#ffffff", { scale: [0.135, 0.165, 0.075], glow: 0.55 });

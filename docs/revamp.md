@@ -38,7 +38,7 @@ Folder: `src/features/classes/three/cats`. One file per cat, `baseCat.ts` is the
 | ---------- | ------------- | -------------------------- | --------------------------------------------------------------------------------- | ------ |
 | Full Stack | `builder.ts`  | Maine Coon, brown tabby    | Work suit made from his stack clicks on part by part: database boots, `< >` vest, server backpack, gloves, wrench, hard hat last               | Done   |
 | AI         | `voice.ts`    | Orange Bengal, spotted     | Surfs in on a sound wave, backflip, lands beside his robot friend who cheers       | Done   |
-| ML         | `wizard.ts`   | Siamese, cream, blue eyes  | Neural network as a big constellation orbiting behind him, light runs through it  | To do  |
+| ML         | `wizard.ts`   | Siamese, cream, blue eyes  | Pulls the neural network into his staff, floats up, casts it as a big constellation | Done   |
 | Data       | `explorer.ts` | Persian, blue and white    | Opens a glowing 3D map table, routes light up, chart bars rise from the map       | To do  |
 
 "To do" cats still use the plain black coat.
