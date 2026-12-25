@@ -7,6 +7,7 @@ What was decided, so the work can continue from any tool.
 - One section at a time: requirements → preview → feedback → build → next section.
 - Branches: `feature/*` → pull request → `develop` → `main`. Never commit to `main` directly.
 - The only commit author is Wakrok-1. No co-author lines.
+- Pull requests are opened, edited and merged by Wakrok-1 on GitHub. Tools only push the branch and hand over the title and description as text.
 - Small files with one job each. Text lives in `src/data`, never inside components.
 
 ## Style
@@ -22,7 +23,7 @@ What was decided, so the work can continue from any tool.
 | Section    | Status                                                             |
 | ---------- | ------------------------------------------------------------------ |
 | Landing    | Done                                                               |
-| What I do  | In progress, see below                                             |
+| What I do  | Done, see below                                                    |
 | Projects   | Next: one GTA-style wheel, one slice per project                   |
 | Experience | New. Keep company work general, no internal data                   |
 | Tech stack | Review the skill levels                                            |
