@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 
 /*
  * Every cat part uses this one cartoon material.
@@ -11,9 +12,13 @@ float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
              mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}`;
 
 const vertexShader = `
-uniform float width; uniform vec2 res; uniform mat4 toCat;
-varying vec3 vN, vV, vC;
+attribute vec3 tint;
+attribute vec3 look; // glow, gloss, outline width
+uniform vec2 res; uniform mat4 toCat;
+varying vec3 vN, vV, vC, vTint, vLook;
 void main() {
+  vTint = tint;
+  vLook = look;
   vec4 world = modelMatrix * vec4(position, 1.);
   vC = (toCat * world).xyz;
   vec4 view = viewMatrix * world;
@@ -21,18 +26,20 @@ void main() {
   vN = normalize(normalMatrix * normal);
   gl_Position = projectionMatrix * view;
   // outlines are the same shape, pushed outwards by a few pixels
-  if (width > 0.) {
+  if (look.z > 0.) {
     vec2 d = (projectionMatrix * vec4(vN, 0.)).xy;
-    gl_Position.xy += normalize(d + 1e-5) * width / res * gl_Position.w * 2.;
+    gl_Position.xy += normalize(d + 1e-5) * look.z / res * gl_Position.w * 2.;
   }
 }`;
 
 const fragmentShader = `
-uniform vec3 color, paper, pen, rim;
-uniform float reveal, glow, gloss, line, opacity;
-varying vec3 vN, vV, vC;
+uniform vec3 paper, pen, rim;
+uniform float reveal, line, opacity;
+varying vec3 vN, vV, vC, vTint, vLook;
 ${noise}
 void main() {
+  vec3 color = vTint;
+  float glow = vLook.x, gloss = vLook.y;
   vec3 N = normalize(vN), E = normalize(vV), L = normalize(vec3(-.45, .75, .6));
   if (!gl_FrontFacing && line < .5) N = -N;
 
@@ -92,42 +99,57 @@ export interface Kit {
 
 const INK = "#0a0614";
 
+/** Writes one colour and look into every point of a shape */
+function paint(shape: THREE.BufferGeometry, color: string, look: Vec3) {
+  const { r, g, b } = new THREE.Color(color);
+  const count = shape.attributes.position.count;
+  const tints = new Float32Array(count * 3);
+  const looks = new Float32Array(count * 3);
+  for (let i = 0; i < count; i++) {
+    tints.set([r, g, b], i * 3);
+    looks.set(look, i * 3);
+  }
+  shape.setAttribute("tint", new THREE.BufferAttribute(tints, 3));
+  shape.setAttribute("look", new THREE.BufferAttribute(looks, 3));
+  return shape;
+}
+
+/** A copy where triangles share their corner points, which is far less work to draw */
+function compact(shape: THREE.BufferGeometry) {
+  const copy = shape.clone();
+  copy.deleteAttribute("uv");
+  return copy.index ? copy : mergeVertices(copy);
+}
+
 /** One kit per cat, because each cat turns from sketch to colour on its own. */
 export function createKit(shared: SharedUniforms): Kit {
   const uniforms: Kit["uniforms"] = { reveal: { value: -1.2 }, toCat: { value: new THREE.Matrix4() } };
   const cache = new Map<string, THREE.ShaderMaterial>();
 
-  const material = (color: string, look: { glow?: number; gloss?: number; opacity?: number; twoSided?: boolean; line?: number }) => {
-    const key = color + JSON.stringify(look);
+  /** Only what cannot be stored in the shape makes a new material */
+  const material = (kind: "fill" | "line", twoSided = false, opacity = 1) => {
+    const key = `${kind} ${twoSided} ${opacity}`;
     const known = cache.get(key);
     if (known) return known;
     const made = new THREE.ShaderMaterial({
       vertexShader,
       fragmentShader,
-      side: look.line ? THREE.BackSide : look.twoSided ? THREE.DoubleSide : THREE.FrontSide,
-      transparent: look.opacity !== undefined,
-      uniforms: {
-        ...shared,
-        ...uniforms,
-        color: { value: new THREE.Color(color) },
-        glow: { value: look.glow ?? 0 },
-        gloss: { value: look.gloss ?? 0 },
-        opacity: { value: look.opacity ?? 1 },
-        line: { value: look.line ? 1 : 0 },
-        width: { value: look.line ?? 0 },
-      },
+      side: kind === "line" ? THREE.BackSide : twoSided ? THREE.DoubleSide : THREE.FrontSide,
+      transparent: opacity < 1,
+      uniforms: { ...shared, ...uniforms, line: { value: kind === "line" ? 1 : 0 }, opacity: { value: opacity } },
     });
     cache.set(key, made);
     return made;
   };
 
   const add: Kit["add"] = (parent, shape, color, options = {}) => {
-    const { position, rotation, scale, line = 2.2, live, ...look } = options;
-    const mesh = new THREE.Mesh(shape, material(color, look));
+    const { position, rotation, scale, line = 2.2, glow = 0, gloss = 0, opacity, twoSided, live } = options;
+    const base = compact(shape);
+    const mesh = new THREE.Mesh(paint(base.clone(), color, [glow, gloss, 0]), material("fill", twoSided, opacity));
     if (position) mesh.position.set(...position);
     if (rotation) mesh.rotation.set(...rotation);
     if (scale !== undefined) typeof scale === "number" ? mesh.scale.setScalar(scale) : mesh.scale.set(...scale);
-    if (line) mesh.add(new THREE.Mesh(shape, material(INK, { line })));
+    if (line) mesh.add(new THREE.Mesh(paint(base, INK, [0, 0, line]), material("line")));
     mesh.userData.live = live;
     parent.add(mesh);
     return mesh;

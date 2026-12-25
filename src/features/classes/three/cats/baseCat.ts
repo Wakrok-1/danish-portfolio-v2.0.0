@@ -91,14 +91,17 @@ export function createBaseCat(kit: Kit, options: BaseCatOptions) {
 
   const feet: Vec3[] = [];
   for (const x of [-1, 1]) {
-    const foot: Vec3 = [x * 0.29 * girth, 0.1, 0.33 + (girth - 1) * 0.42];
+    const round = girth > 1.1; // a round cat sits with its legs in front of the belly
+    const foot: Vec3 = round ? [x * 0.44, 0.1, 0.62] : [x * 0.29, 0.1, 0.33];
     feet.push(foot);
-    kit.add(body, ball(), paws, { position: foot, scale: [0.18, 0.12, 0.27] });
+    kit.add(body, ball(), paws, { position: foot, scale: round ? [0.17, 0.115, 0.2] : [0.18, 0.12, 0.27] });
     for (const toe of [-0.05, 0.05]) {
-      stick(kit, body, [foot[0] + toe, 0.09, foot[2] + 0.245], [foot[0] + toe, 0.15, foot[2] + 0.215], 0.008, "#1c1630", { line: 0 });
+      stick(kit, body, [foot[0] + toe, 0.09, foot[2] + (round ? 0.185 : 0.245)], [foot[0] + toe, 0.15, foot[2] + (round ? 0.165 : 0.215)], 0.008, "#1c1630", { line: 0 });
     }
-    // round cats show their thighs
-    if (girth > 1.1) kit.add(body, ball(), coat.fur, { position: skin.at(0.27, x * 0.92, -0.07), scale: [0.21, 0.25, 0.25] });
+    if (round) {
+      kit.add(body, tube([[x * 0.3, 0.4, 0.34], [x * 0.41, 0.33, 0.52], [x * 0.44, 0.14, 0.58]], 0.14, 14), coat.fur);
+      kit.add(body, ball(), coat.fur, { position: [x * 0.39, 0.36, 0.42], scale: [0.2, 0.19, 0.2], line: 0 });
+    }
   }
 
   const shoulders: Vec3[] = [];

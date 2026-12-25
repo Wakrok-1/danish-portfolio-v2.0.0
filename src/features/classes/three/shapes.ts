@@ -99,11 +99,9 @@ export function mergeStillParts(root: THREE.Object3D) {
   for (const parent of groups) {
     const byMaterial = new Map<THREE.Material, THREE.BufferGeometry[]>();
     const collect = (mesh: THREE.Mesh, matrix: THREE.Matrix4) => {
-      const flat = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry.clone();
-      flat.deleteAttribute("uv");
-      flat.applyMatrix4(matrix);
+      const moved = mesh.geometry.clone().applyMatrix4(matrix);
       const material = mesh.material as THREE.Material;
-      byMaterial.set(material, [...(byMaterial.get(material) ?? []), flat]);
+      byMaterial.set(material, [...(byMaterial.get(material) ?? []), moved]);
     };
     for (const child of [...parent.children]) {
       if (!(child instanceof THREE.Mesh) || child.userData.live || !(child.material instanceof THREE.ShaderMaterial)) continue;

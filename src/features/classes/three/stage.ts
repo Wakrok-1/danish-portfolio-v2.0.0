@@ -80,18 +80,26 @@ export function createStage(canvas: HTMLCanvasElement, first: number, onPick: (i
     if (!request) request = requestAnimationFrame(frame);
   };
 
-  /** Slow device? Draw at a lower resolution until it keeps up. */
-  const pace = { total: 0, frames: 0 };
+  /** Slow device? Try a lower resolution, but only keep it if it really helps. */
+  const pace = { total: 0, frames: 0, before: 0, done: false };
+  const fullRatio = renderer.getPixelRatio();
   const keepPace = (elapsed: number) => {
-    if (elapsed > 250) return; // the tab was hidden or the section was off screen
+    if (pace.done || elapsed > 250) return; // over 250 ms: the tab was hidden or the section was off screen
     pace.total += elapsed;
-    if (++pace.frames < 45) return;
+    if (++pace.frames < 60) return;
     const average = pace.total / pace.frames;
     pace.total = pace.frames = 0;
     const ratio = renderer.getPixelRatio();
-    if (average > 24 && ratio > 0.7) {
-      renderer.setPixelRatio(Math.max(0.7, ratio * 0.8));
+    if (pace.before && average > pace.before * 0.9) {
+      renderer.setPixelRatio(fullRatio); // no real gain, so sharp is better
+      pace.done = true;
       resize();
+    } else if (average > 24 && ratio > 0.75) {
+      pace.before = average;
+      renderer.setPixelRatio(Math.max(0.75, ratio * 0.8));
+      resize();
+    } else {
+      pace.before = 0;
     }
   };
 

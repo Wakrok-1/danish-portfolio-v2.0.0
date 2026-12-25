@@ -36,7 +36,7 @@ Folder: `src/features/classes/three/cats`. One file per cat, `baseCat.ts` is the
 
 | Class      | File          | Breed                      | Gear and entrance                                                                 | Status |
 | ---------- | ------------- | -------------------------- | --------------------------------------------------------------------------------- | ------ |
-| Full Stack | `builder.ts`  | Maine Coon, brown tabby    | Work suit made from his stack clicks on part by part, hard hat last               | Done   |
+| Full Stack | `builder.ts`  | Maine Coon, brown tabby    | Work suit made from his stack clicks on part by part: database boots, `< >` vest, server backpack, gloves, wrench, hard hat last               | Done   |
 | AI         | `voice.ts`    | Orange Bengal, spotted     | Rides in on a sound wave like a surfboard, flips, lands beside his robot friend   | To do  |
 | ML         | `wizard.ts`   | Siamese, cream, blue eyes  | Neural network as a big constellation orbiting behind him, light runs through it  | To do  |
 | Data       | `explorer.ts` | Persian, blue and white    | Opens a glowing 3D map table, routes light up, chart bars rise from the map       | To do  |
@@ -62,4 +62,7 @@ Folder: `src/features/classes/three/cats`. One file per cat, `baseCat.ts` is the
 ### Speed
 
 Open `/?fps#whatido` to see frames per second, draw calls and which graphics card the browser uses.
-The stage lowers its own resolution on slow devices.
+The stage tries a lower resolution on slow devices and keeps it only if it helps.
+
+- Colours are stored in the shapes, so a whole cat needs only a few materials. Do not add materials by hand, use `kit.add`.
+- Test on an Intel graphics card, not only on a gaming one. Many visitors have one.
