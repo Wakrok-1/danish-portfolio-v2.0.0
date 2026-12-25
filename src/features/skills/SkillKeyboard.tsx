@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import FallingLeaves from "@/components/FallingLeaves";
 import { skillGroups } from "@/data/skills";
-import { CatHead, CatPaw } from "./KeyboardCat";
+import { CatHead, CatPaw } from "@/components/cat/PeekingCat";
 import { allSkills, useSkillKeys } from "./useSkillKeys";
 import "./keyboard.css";
 

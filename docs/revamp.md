@@ -27,7 +27,7 @@ What was decided, so the work can continue from any tool.
 | Projects   | Built, waiting for review. See the progress log                    |
 | Experience | Built, waiting for review. See the progress log                    |
 | Tech stack | Built, waiting for review. See the progress log                    |
-| Contact    | New                                                                |
+| Contact    | Built, waiting for review. See the progress log                    |
 
 The CV PDF is still missing: put it in `public/` and set `cvUrl` in `src/data/profile.ts`.
 
@@ -89,6 +89,12 @@ The stage tries a lower resolution on slow devices and keeps it only if it helps
   - With reduced motion or without JavaScript, visitors get the plain list from the page view.
   - The sketch to colour effect moved to `src/components/art` and is shared with the project wheel.
 
+- **Contact** (`feature/contact`, starts from `feature/experience`): a phone, like the one in GTA. The visitor picks a mission and it writes the first message, for WhatsApp or email.
+  - Ideas looked at: an arcade "Continue?" screen (a countdown puts pressure on people), a cat courier with a contact form (needs a mail server and brings spam), and the phone. The last one was built.
+  - Messages and the email address are in `src/data/contact.ts`.
+  - The "Download CV" button shows up here by itself once `cvUrl` is set in `src/data/profile.ts`.
+  - The peeking cat moved to `src/components/cat` and is shared with the keyboard.
+
 ### Next
 
-Contact (starts from `feature/experience`), then the Reflec health check.
+All sections are built and wait for review. After that: the Reflec health check (other repo).

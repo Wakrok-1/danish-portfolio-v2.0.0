@@ -3,13 +3,14 @@ import MusicPlayer from "@/components/layout/MusicPlayer";
 import { CursorCat } from "@/components/lazy";
 import MarqueeBar from "@/components/MarqueeBar";
 import ClassSelect from "@/features/classes/ClassSelect";
+import ContactPhone from "@/features/contact/ContactPhone";
 import Story from "@/features/experience/Story";
 import Hero from "@/features/landing/Hero";
 import Intro from "@/features/landing/Intro";
 import ProjectWheel from "@/features/projects/ProjectWheel";
 import SkillKeyboard from "@/features/skills/SkillKeyboard";
 
-/** Game view. The landing page is new; the sections below it are next in line. */
+/** Game view: every section with its game part. The page view shows the same data as plain text. */
 export default function HomePage() {
   return (
     <>
@@ -43,6 +44,9 @@ export default function HomePage() {
 
         {/* ── Experience ── */}
         <Story />
+
+        {/* ── Contact ── */}
+        <ContactPhone />
 
         {/* ── Footer ── */}
         <footer
