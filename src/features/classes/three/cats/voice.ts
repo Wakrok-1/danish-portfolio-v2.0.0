@@ -10,7 +10,9 @@ export const createVoice: CatBuilder = (kit, accent) => {
   const cat = createBaseCat(kit, { coat: blackCoat, collar: accent, leftPaw: [-0.62, 0.78, 0.34], rightPaw: [0.36, 0.62, 0.46] });
 
   // headset
-  kit.add(cat.head, ring(0.575, 0.05, Math.PI), WHITE, { position: [0, 0.02, -0.02], scale: [1.03, 1, 1] });
+  kit.add(cat.head, ring(0.575, 0.05, Math.PI), WHITE, {
+    position: [0, 0.01, -0.01], rotation: [-0.44, 0, 0], scale: [1.03, 1, 1], // leans back, so it passes behind the ears
+  });
   for (const x of [-1, 1]) {
     kit.add(cat.head, cylinder(0.19, 0.19, 0.14, 36), accent, { position: [x * 0.59, 0, -0.01], rotation: [0, 0, Math.PI / 2], gloss: 0.5 });
     kit.add(cat.head, cylinder(0.12, 0.12, 0.16, 36), WHITE, { position: [x * 0.61, 0, -0.01], rotation: [0, 0, Math.PI / 2], line: 0 });

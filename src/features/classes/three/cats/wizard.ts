@@ -1,17 +1,17 @@
 import * as THREE from "three";
 import type { Vec3 } from "../material";
 import { ball, cylinder, group, ring, stick, tube } from "../shapes";
-import { blackCoat, createBaseCat } from "./baseCat";
+import { blackCoat, createBaseCat, EAR_DEPTH, earHole, HAT_EARS } from "./baseCat";
 import type { CatBuilder } from "./types";
 
 const CLOTH = "#5533c4", GOLD = "#ffd166";
 
 export const createWizard: CatBuilder = (kit) => {
-  const cat = createBaseCat(kit, { coat: blackCoat, collar: GOLD, leftPaw: [-0.42, 0.6, 0.44], rightPaw: [0.66, 0.86, 0.34] });
+  const cat = createBaseCat(kit, { coat: blackCoat, collar: GOLD, leftPaw: [-0.42, 0.6, 0.44], rightPaw: [0.66, 0.86, 0.34], earPose: HAT_EARS });
 
-  // cape, open at the front
-  const profile = new THREE.SplineCurve([[0.27, 1.08], [0.42, 0.86], [0.6, 0.45], [0.76, 0.05]].map(([x, y]) => new THREE.Vector2(x, y)));
-  kit.add(cat.body, new THREE.LatheGeometry(profile.getPoints(20).reverse(), 48, Math.PI * 0.29, Math.PI * 1.42), "#4a2bb3", { twoSided: true });
+  // cape: hangs from the collar behind the arms, and ends above the tail
+  const profile = new THREE.SplineCurve([[0.29, 1.06], [0.43, 0.86], [0.57, 0.58], [0.68, 0.34]].map(([x, y]) => new THREE.Vector2(x, y)));
+  kit.add(cat.body, new THREE.LatheGeometry(profile.getPoints(20).reverse(), 40, Math.PI * 0.53, Math.PI * 0.94), "#4a2bb3", { twoSided: true });
 
   // hat with a bent tip
   const hat = group(cat.head, [0, 0.33, -0.03], [-0.14, 0, 0.05]);
@@ -26,6 +26,8 @@ export const createWizard: CatBuilder = (kit) => {
   kit.add(hat, cone, CLOTH);
   kit.add(hat, cylinder(0.8, 0.8, 0.05, 56), CLOTH, { scale: [1, 1, 0.94] });
   kit.add(hat, cylinder(0.4, 0.435, 0.12, 48), GOLD, { position: [0.01, 0.08, 0] });
+
+  for (const ear of cat.ears) kit.add(ear, earHole(), "#7352e0", { scale: [1, 1, EAR_DEPTH + 0.04] });
 
   const star = new THREE.Shape();
   for (let i = 0; i < 10; i++) {

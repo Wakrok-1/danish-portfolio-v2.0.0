@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { classes } from "@/data/classes";
 import { createCat } from "./cats";
 import type { SharedUniforms, Vec3 } from "./material";
+import { PAINTED, PAINT_DELAY, PAINT_SPEED, SKETCH } from "./timing";
 
 export interface Stage {
   pick: (index: number) => void;
@@ -25,8 +26,6 @@ const TALL: Slot[] = [
 ];
 const WIDE_FROM = 1024; // same width as Tailwind's lg
 
-const SKETCH = -1.2; // reveal height: nothing painted
-const PAINTED = 3.9; // reveal height: everything painted
 const LONG_AGO = 99;
 
 /** Moves a towards b, at the same speed on slow and fast screens */
@@ -113,7 +112,7 @@ export function createStage(canvas: HTMLCanvasElement, first: number, onPick: (i
     s.hop += dt;
 
     if (calm) s.reveal = front ? PAINTED : SKETCH;
-    else if (front) s.reveal = Math.min(PAINTED, s.reveal + (s.since > 0.25 ? dt * 3.1 : 0));
+    else if (front) s.reveal = Math.min(PAINTED, s.reveal + (s.since > PAINT_DELAY ? dt * PAINT_SPEED : 0));
     else s.reveal = Math.max(SKETCH, s.reveal - dt * 6);
 
     const float = calm ? 0 : Math.sin(time * 1.1 + i * 1.7) * 0.05 * (front ? 0.35 : 1);

@@ -49,7 +49,11 @@ Folder: `src/features/classes/three/cats`. One file per cat, `baseCat.ts` is the
 - **Colours:** edit the `Coat` at the top of the cat's file.
 - **Add a part:** `kit.add(parent, shape, color, { position, rotation, scale })`. Shapes are in `shapes.ts`.
 - **Fur:** use `tuft()`, a few chunky tufts, not many thin hairs.
+- **Clothes must fit, not cut through the body.** Use the helpers in `baseCat.ts`: `wrap(from, to, gap)` for anything
+  around the body, `onBody(height, angle, gap)` for a point on the skin, `cat.elbows` to line things up with an arm.
+  Hats need `earPose: HAT_EARS` and an `earHole()` for each ear.
+- **Gear waits for the paint.** Start any entrance at `PAINTED_AT` (`timing.ts`), never earlier.
 - **Animate:** put the parts in a `group()` and move that group in `tick(time, since)`. `since` is the
   seconds since the cat was picked, and `Infinity` while it waits as a sketch.
 - **Move a single part directly:** give it `live: true`, otherwise it is merged with its neighbours for speed.
-- **Suit-up timing:** in `builder.ts`, the number after the parent in `part(cat.body, 1.25, ...)` is the second it lands.
+- **Suit-up timing:** in `builder.ts`, the number after the parent in `part(cat.body, 0.55, ...)` is how long after `PAINTED_AT` it starts to land.

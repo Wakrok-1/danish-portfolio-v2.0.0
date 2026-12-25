@@ -2,6 +2,42 @@ import * as THREE from "three";
 import type { Kit, Vec3 } from "../material";
 import { ball, group, lathe, ring, stick, tube } from "../shapes";
 
+/** Outline of the body as [radius, height]. Clothes are built from it, so they always fit. */
+const BODY: [number, number][] = [[0, 0], [0.3, 0.01], [0.47, 0.16], [0.48, 0.42], [0.37, 0.8], [0.25, 1.04], [0, 1.14]];
+const BODY_DEPTH = 0.9; // the body is a little flatter from front to back
+const bodyCurve = new THREE.SplineCurve(BODY.map((p) => new THREE.Vector2(...p))).getPoints(80);
+
+export function bodyRadius(height: number) {
+  const i = bodyCurve.findIndex((p) => p.y >= height);
+  if (i <= 0) return 0;
+  const a = bodyCurve[i - 1], b = bodyCurve[i];
+  return a.x + ((b.x - a.x) * (height - a.y)) / (b.y - a.y || 1);
+}
+
+/** A point on the skin. angle 0 is the chest, +90° is right on screen. gap lifts it off the fur. */
+export function onBody(height: number, angle: number, gap = 0): Vec3 {
+  const r = bodyRadius(height) + gap;
+  return [Math.sin(angle) * r, height, Math.cos(angle) * r * BODY_DEPTH];
+}
+
+/** A piece of clothing that wraps all the way around the body, from one height to another. */
+export function wrap(from: number, to: number, gap: number) {
+  const steps = 10;
+  const at = (i: number) => from + ((to - from) * i) / steps;
+  const outside = Array.from({ length: steps + 1 }, (_, i) => new THREE.Vector2(bodyRadius(at(i)) + gap, at(i)));
+  const inside = (y: number) => new THREE.Vector2(bodyRadius(y) - 0.02, y);
+  return new THREE.LatheGeometry([inside(from), ...outside, inside(to)], 40).scale(1, 1, BODY_DEPTH);
+}
+
+export interface EarPose { x: number; y: number; tilt: number }
+const EARS: EarPose = { x: 0.36, y: 0.36, tilt: 0.32 };
+/** Ears moved to the sides, so a hat has room between them */
+export const HAT_EARS: EarPose = { x: 0.49, y: 0.27, tilt: 0.66 };
+
+/** The hole in a hat that an ear comes through. Add it at the same place as the ear. */
+export const earHole = () => lathe([[0.19, 0.03], [0.215, 0.06], [0.2, 0.13], [0.165, 0.15], [0.13, 0.12]], 28);
+export const EAR_DEPTH = 0.62;
+
 export interface Coat {
   fur: string;
   /** Belly and muzzle */
@@ -22,6 +58,8 @@ export interface BaseCatOptions {
   rightPaw: Vec3;
   /** 1 is normal. Bigger ears suit a Maine Coon or a Siamese. */
   earSize?: number;
+  /** Where the ears sit. Use HAT_EARS for a cat with a hat. */
+  earPose?: EarPose;
   /** Set to false when the breed draws its own tail */
   tail?: boolean;
   /** How far the muzzle sticks out, 1 is normal */
@@ -32,7 +70,7 @@ export type BaseCat = ReturnType<typeof createBaseCat>;
 
 /** The body every class shares. Feet at y = 0, about 2.2 tall, facing the camera. */
 export function createBaseCat(kit: Kit, options: BaseCatOptions) {
-  const { coat, collar, earSize = 1, muzzle = 1 } = options;
+  const { coat, collar, earSize = 1, muzzle = 1, earPose = EARS } = options;
   const paws = coat.paws ?? coat.fur;
   const root = new THREE.Group();
   const body = group(root);
@@ -40,7 +78,7 @@ export function createBaseCat(kit: Kit, options: BaseCatOptions) {
   const eyes: THREE.Object3D[] = [];
   const irises: THREE.Object3D[] = [];
 
-  kit.add(body, lathe([[0, 0], [0.3, 0.01], [0.47, 0.16], [0.48, 0.42], [0.37, 0.8], [0.25, 1.04], [0, 1.14]]), coat.fur, { scale: [1, 1, 0.9] });
+  kit.add(body, lathe(BODY), coat.fur, { scale: [1, 1, BODY_DEPTH] });
   kit.add(body, ball(), coat.light, { position: [0, 0.5, 0.2], scale: [0.29, 0.38, 0.24], line: 0 });
 
   for (const x of [-1, 1]) {
@@ -50,9 +88,11 @@ export function createBaseCat(kit: Kit, options: BaseCatOptions) {
     }
   }
 
+  const elbows: Vec3[] = [];
   for (const [x, paw] of [[-1, options.leftPaw], [1, options.rightPaw]] as [number, Vec3][]) {
     const shoulder: Vec3 = [x * 0.27, 0.86, 0.12];
     const elbow: Vec3 = [(shoulder[0] + paw[0]) / 2 + x * 0.1, (shoulder[1] + paw[1]) / 2 - 0.08, (shoulder[2] + paw[2]) / 2];
+    elbows.push(elbow);
     kit.add(body, tube([shoulder, elbow, paw], 0.105, 24), coat.fur);
     kit.add(body, ball(0.145), paws, { position: paw });
   }
@@ -68,10 +108,10 @@ export function createBaseCat(kit: Kit, options: BaseCatOptions) {
 
   kit.add(head, ball(0.5, 40), coat.fur, { scale: [1.14, 0.93, 1] });
   const ears = [-1, 1].map((x) => {
-    const ear = group(head, [x * 0.36, 0.36, 0], [0, 0, -x * 0.32]);
+    const ear = group(head, [x * earPose.x, earPose.y, 0], [0, 0, -x * earPose.tilt]);
     ear.scale.setScalar(earSize);
     const cone = lathe([[0, -0.14], [0.2, -0.12], [0.15, 0.1], [0.05, 0.31], [0, 0.35]], 28);
-    kit.add(ear, cone, coat.ears ?? coat.fur, { scale: [1, 1, 0.62] });
+    kit.add(ear, cone, coat.ears ?? coat.fur, { scale: [1, 1, EAR_DEPTH] });
     kit.add(ear, cone, coat.innerEar ?? "#f0707f", { position: [0, -0.01, 0.05], scale: [0.62, 0.72, 0.5], line: 0 });
     return ear;
   });
@@ -95,7 +135,7 @@ export function createBaseCat(kit: Kit, options: BaseCatOptions) {
   }
   kit.add(head, ball(), "#f0707f", { position: [0, -0.105, 0.535 * muzzle], scale: [0.05, 0.036, 0.034], gloss: 0.5 });
 
-  return { root, body, head, tail, ears, eyes, irises };
+  return { root, body, head, tail, ears, elbows, eyes, irises };
 }
 
 /** Plain black, the same cat as the cursor. Replaced one by one as each breed is made. */
