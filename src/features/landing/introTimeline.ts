@@ -124,7 +124,8 @@ export function playIntro(tasks: Promise<unknown>[]): IntroHandle {
     );
     await animate(frame, [{ ...box, opacity: 1 }, { ...box, opacity: 1 }], { duration: 420 });
 
-    // Step 3: the frame grows into the landing page and the name flies to its place
+    // Step 3: the landing page fades in as a sketch and the name flies to its place.
+    // SketchReveal starts painting it as soon as showPage() ends the intro.
     name.style.visibility = "hidden";
     hero.style.zIndex = "70";
     hero.style.height = "100svh";
@@ -134,11 +135,8 @@ export function playIntro(tasks: Promise<unknown>[]): IntroHandle {
     animate(byId("intro-lines"), [{ opacity: 1 }, { opacity: 0 }], { duration: 600 });
     const ink = getComputedStyle(root).getPropertyValue("--text");
     animate(title, [{ transform: small, color: "#fff" }, { transform: full, color: ink }], grow);
-    await animate(
-      hero,
-      [{ clipPath: `inset(${top}px ${left}px ${bottom}px ${left}px)` }, { clipPath: "inset(0px)" }],
-      grow,
-    );
+    animate(hero, [{ opacity: 0 }, { opacity: 1 }], { duration: 800, easing: "ease" });
+    await animate(byId("intro-stage"), [{ opacity: 1 }, { opacity: 1 }], { duration: grow.duration });
 
     showPage();
     reveals.forEach((el, i) =>

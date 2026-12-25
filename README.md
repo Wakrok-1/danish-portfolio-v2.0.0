@@ -24,7 +24,8 @@ src/
 ├── components/ui/       small reusable parts: Button, CvButton, Icon, ThemeToggle
 ├── components/layout/   Header, MusicPlayer
 ├── components/          older sections, moved into features/ as each one is revamped
-└── features/landing/    LoadingScreen, Intro, Hero, FactsCard, BridgeScene, SectionIndex
+└── features/landing/    LoadingScreen, Intro, Hero, FactsCard, BridgeScene,
+                         SketchReveal, SectionIndex
 ```
 
 ## Common edits

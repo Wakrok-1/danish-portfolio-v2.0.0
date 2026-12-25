@@ -30,6 +30,7 @@ function Tower({ x }: { x: number }) {
 export default function BridgeScene() {
   return (
     <svg
+      id="bridge-scene"
       viewBox="0 0 1440 900"
       preserveAspectRatio="xMidYMax slice"
       className="absolute inset-0 h-full w-full"
@@ -48,7 +49,7 @@ export default function BridgeScene() {
           <circle key={i} cx={s.x} cy={s.y} r={s.r} opacity={s.opacity} />
         ))}
       </g>
-      <circle cx="742" cy="560" r="92" fill="var(--disc)" />
+      <circle id="moon" cx="742" cy="560" r="92" fill="var(--disc)" />
 
       {/* Hills, then sea */}
       <path fill="var(--hill-far)" d="M0 690C120 640 190 600 300 622S470 676 560 684s150-14 240-6 170-70 290-82 220 60 350 34V760H0Z" />

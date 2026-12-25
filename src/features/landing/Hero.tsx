@@ -4,6 +4,7 @@ import { profile } from "@/data/profile";
 import BridgeScene from "./BridgeScene";
 import FactsCard from "./FactsCard";
 import SectionIndex from "./SectionIndex";
+import SketchReveal from "./SketchReveal";
 import { nameStyle } from "./nameStyle";
 
 /** `plain` is the page view: same content, no scene. */
@@ -13,7 +14,12 @@ export default function Hero({ plain = false }: { plain?: boolean }) {
       id="home"
       className={`relative flex flex-col overflow-hidden bg-bg font-body ${plain ? "" : "min-h-[100svh]"}`}
     >
-      {!plain && <BridgeScene />}
+      {!plain && (
+        <>
+          <BridgeScene />
+          <SketchReveal />
+        </>
+      )}
 
       <div
         className={`relative mx-auto grid w-[min(1240px,100%-40px)] flex-1 items-start gap-9 pt-[150px] lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-14 lg:pt-[clamp(112px,17svh,168px)] ${plain ? "pb-16" : "pb-[clamp(120px,20svh,190px)]"}`}
