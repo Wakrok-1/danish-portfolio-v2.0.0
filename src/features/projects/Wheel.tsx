@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { projects } from "@/data/projects";
-import ProjectArt from "./ProjectArt";
+import SketchArt from "@/components/art/SketchArt";
+import { arts } from "./art";
 import { HUB, ROUND, SIZE, angleOf, artPlace, push, shortestTurn, slicePath } from "./wheelShape";
 
 const COUNT = projects.length;
@@ -88,7 +89,7 @@ export default function Wheel({ active, aimed, open, onAim, onPick }: Props) {
           data-on={i === active}
           data-aimed={i === aimed}
         >
-          <ProjectArt id={project.art} on={open && i === active} className="aspect-[132/122] w-full" />
+          <SketchArt art={arts[project.art]} on={open && i === active} className="aspect-[132/122] w-full" />
           {/* The equipped one has its full name in the middle of the wheel */}
           <p className="wheel-label absolute inset-x-[-30%] top-full hidden pt-[0.4cqw] text-center text-[clamp(12px,2.5cqw,15px)] font-semibold text-ink-2 sm:block">{project.short}</p>
         </div>

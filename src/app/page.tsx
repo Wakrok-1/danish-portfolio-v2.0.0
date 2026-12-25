@@ -3,6 +3,7 @@ import MusicPlayer from "@/components/layout/MusicPlayer";
 import { CursorCat } from "@/components/lazy";
 import MarqueeBar from "@/components/MarqueeBar";
 import ClassSelect from "@/features/classes/ClassSelect";
+import Story from "@/features/experience/Story";
 import Hero from "@/features/landing/Hero";
 import Intro from "@/features/landing/Intro";
 import ProjectWheel from "@/features/projects/ProjectWheel";
@@ -39,6 +40,9 @@ export default function HomePage() {
 
         {/* ── Tech stack ── */}
         <SkillKeyboard />
+
+        {/* ── Experience ── */}
+        <Story />
 
         {/* ── Footer ── */}
         <footer

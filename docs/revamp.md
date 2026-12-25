@@ -25,7 +25,7 @@ What was decided, so the work can continue from any tool.
 | Landing    | Done                                                               |
 | What I do  | Done, see below                                                    |
 | Projects   | Built, waiting for review. See the progress log                    |
-| Experience | New. Keep company work general, no internal data                   |
+| Experience | Built, waiting for review. See the progress log                    |
 | Tech stack | Built, waiting for review. See the progress log                    |
 | Contact    | New                                                                |
 
@@ -82,6 +82,13 @@ The stage tries a lower resolution on slow devices and keeps it only if it helps
   - Text is in `src/data/skills.ts`. Gaps: JavaScript, Java, C, C++, Node.js, MongoDB, Scikit-learn, Pandas, NumPy and Jupyter have no "used in" line yet. Express, Matplotlib, Seaborn, HuggingFace, VS Code, EDA, Data Cleaning, Feature Engineering and Deep Learning from the old list were left out.
   - Keys react to the mouse, to touch and to the visitor's own keyboard. The cat waits 7 seconds after the visitor did something. With reduced motion it stays still.
 
+- **Experience** (`feature/experience`, starts from `feature/tech-stack`): a side-scroller. Scrolling makes the cat walk from IIUM over the bridge to Jabil, Lingkail and a signpost.
+  - Ideas looked at: a quest log (a normal timeline with a game skin), a metro map (no link to the cats or the sketch style), and the side-scroller. The last one was built.
+  - Text is in `src/data/experience.ts`, in general words on purpose: no company data. Drawings are in `src/features/experience/places`.
+  - `useWalk.ts` writes the scroll position into the CSS variable `--walk`. React only works when a new stop is reached.
+  - With reduced motion or without JavaScript, visitors get the plain list from the page view.
+  - The sketch to colour effect moved to `src/components/art` and is shared with the project wheel.
+
 ### Next
 
-Experience, then Contact (one branch each, starting from the previous one), then the Reflec health check.
+Contact (starts from `feature/experience`), then the Reflec health check.

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Header from "@/components/layout/Header";
 import ClassList from "@/features/classes/ClassList";
+import ExperienceList from "@/features/experience/ExperienceList";
 import Hero from "@/features/landing/Hero";
 import ProjectList from "@/features/projects/ProjectList";
 import SkillList from "@/features/skills/SkillList";
@@ -15,6 +16,7 @@ export default function PageView() {
       <main>
         <Hero plain />
         <ClassList />
+        <ExperienceList />
         <ProjectList />
         <SkillList />
       </main>

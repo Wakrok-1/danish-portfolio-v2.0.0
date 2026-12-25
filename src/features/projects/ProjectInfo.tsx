@@ -1,6 +1,7 @@
 import type { Project } from "@/data/projects";
 import Button from "@/components/ui/Button";
-import ProjectArt from "./ProjectArt";
+import SketchArt from "@/components/art/SketchArt";
+import { arts } from "./art";
 import "./wheel.css";
 
 function Screen({ item }: { item: Project }) {
@@ -11,7 +12,7 @@ function Screen({ item }: { item: Project }) {
         // eslint-disable-next-line @next/next/no-img-element
         <img src={item.image} alt={`The first screen of ${item.name}`} width={960} height={540} loading="lazy" decoding="async" className="h-full w-full object-cover" />
       ) : (
-        <ProjectArt id={item.art} on className="absolute left-1/2 top-1/2 aspect-[132/122] h-[74%] -translate-x-1/2 -translate-y-1/2" />
+        <SketchArt art={arts[item.art]} on className="absolute left-1/2 top-1/2 aspect-[132/122] h-[74%] -translate-x-1/2 -translate-y-1/2" />
       )}
     </div>
   );

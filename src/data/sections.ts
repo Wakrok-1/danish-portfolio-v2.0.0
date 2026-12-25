@@ -3,4 +3,5 @@ export const sections = [
   { id: "whatido", label: "What I do" },
   { id: "projects", label: "Projects" },
   { id: "tech", label: "Tech stack" },
+  { id: "experience", label: "Experience" },
 ];

@@ -1,4 +1,4 @@
-import type { Art } from "./types";
+import type { Art } from "@/components/art/types";
 
 export const shoe: Art = {
   turn: -12,

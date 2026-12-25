@@ -1,0 +1,18 @@
+/* ── The drawings: sketch, azure edge, colour ── */
+.art { --art-paper: var(--surface); --art-live: var(--text); --art-air: var(--text-2); color: var(--text-3); }
+.art-edge, .art-colour { clip-path: circle(0% at 50% 96%); }
+.art-edge { transition: clip-path 0.25s ease, opacity 0.2s ease; opacity: 0; }
+.art-colour { transition: clip-path 0.3s ease; }
+.art[data-on="true"] .art-edge { clip-path: circle(150% at 50% 96%); opacity: 1; transition: clip-path 0.85s cubic-bezier(0.35, 0, 0.4, 1) 0.05s; animation: art-edge-off 0.4s ease 0.95s forwards; }
+.art[data-on="true"] .art-colour { clip-path: circle(150% at 50% 96%); transition: clip-path 0.85s cubic-bezier(0.35, 0, 0.4, 1) 0.17s; }
+.art[data-on="true"] .art-sketch { opacity: 0; transition: opacity 0.2s ease 1s; }
+@keyframes art-edge-off { to { opacity: 0; } }
+
+/* Sound waves, water and speed lines move while the drawing is on */
+.art[data-on="true"] .art-colour .art-live path { animation: art-live 1.5s ease-in-out infinite; }
+.art[data-on="true"] .art-colour .art-live path:nth-child(2n) { animation-delay: 0.22s; }
+.art[data-on="true"] .art-colour .art-live path:nth-child(3n) { animation-delay: 0.44s; }
+@keyframes art-live { 50% { opacity: 0.25; } }
+
+/* Reduced motion switches animations off, so put the edge away by hand */
+@media (prefers-reduced-motion: reduce) { .art-edge { display: none; } }

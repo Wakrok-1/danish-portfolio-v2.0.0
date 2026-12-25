@@ -206,3 +206,6 @@ body {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* The cursor cat can fade away over parts that have their own cat or drawing */
+.cursor-cat { transition: opacity 0.25s ease; }
