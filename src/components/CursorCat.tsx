@@ -291,7 +291,7 @@ export default function CursorCat() {
     <AnimatePresence>
       {isVisible && (
         <motion.div
-          className="fixed pointer-events-none z-[9998]"
+          className="cursor-cat fixed pointer-events-none z-[9998]"
           style={{ x: catX, y: catY }}
           initial={{ opacity: 0, scale: 0.5 }}
           animate={{

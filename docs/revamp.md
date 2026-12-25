@@ -24,7 +24,7 @@ What was decided, so the work can continue from any tool.
 | ---------- | ------------------------------------------------------------------ |
 | Landing    | Done                                                               |
 | What I do  | Done, see below                                                    |
-| Projects   | Next: one GTA-style wheel, one slice per project                   |
+| Projects   | Built, waiting for review. See the progress log                    |
 | Experience | New. Keep company work general, no internal data                   |
 | Tech stack | Review the skill levels                                            |
 | Contact    | New                                                                |
@@ -70,3 +70,9 @@ The stage tries a lower resolution on slow devices and keeps it only if it helps
 ## Progress log
 
 - **Security** (`feature/security`): `npm audit` went from 21 issues (2 critical) to 0. Next.js 16.1.6 → 16.5.3, the rest are small updates inside the lock file. No major upgrades.
+- **Projects** (`feature/project-wheel`): one wheel, one slice per project.
+  - Ideas looked at: a flat icon wheel (too close to the old one), 3D pickups (a second 3D scene is too heavy), and a wheel of drawn "weapons" that turn from sketch to colour. The last one was built.
+  - Text is in `src/data/projects.ts`. Add a project there and the wheel makes room for it. Drawings are in `src/features/projects/art`, one file each.
+  - The mouse aims (needle and name in the middle, the panel dims), a click equips. Arrow keys work too.
+  - No 3D and no animation library, only SVG and CSS.
+  - Gaps: Iqra'Now needs a link and a screenshot. The HR system has no code link on purpose, its live page shows a company name.

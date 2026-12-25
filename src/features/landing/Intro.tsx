@@ -10,7 +10,6 @@ import { nameStyle } from "./nameStyle";
 /** What the loading screen really waits for. */
 const loadTasks = () => [
   document.fonts.ready,
-  import("@/components/ProjectWheel"),
   new Promise<void>((done) => {
     if (document.readyState === "complete") done();
     else window.addEventListener("load", () => done(), { once: true });
