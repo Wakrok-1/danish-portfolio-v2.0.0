@@ -40,8 +40,6 @@ export function createSkin(girth: number) {
 
 export interface EarPose { x: number; y: number; tilt: number }
 const EARS: EarPose = { x: 0.36, y: 0.36, tilt: 0.32 };
-/** Ears moved to the sides, so a hat has room between them */
-export const HAT_EARS: EarPose = { x: 0.49, y: 0.27, tilt: 0.66 };
 
 export interface Coat {
   fur: string;
@@ -66,7 +64,7 @@ export interface BaseCatOptions {
   earSize?: number;
   /** 1 is normal, 1.4 is very round */
   girth?: number;
-  /** Where the ears sit. Use HAT_EARS for a cat with a hat. */
+  /** Where the ears sit. Move them out and down for a cat with a hat. */
   earPose?: EarPose;
   /** Set to false when the breed draws its own tail */
   tail?: boolean;
@@ -156,6 +154,3 @@ export function createBaseCat(kit: Kit, options: BaseCatOptions) {
 
   return { root, body, head, tail, ears, shoulders, elbows, feet, skin, eyes, irises };
 }
-
-/** Plain black, the same cat as the cursor. Replaced one by one as each breed is made. */
-export const blackCoat: Coat = { fur: "#3b3357", light: "#5a4f7e" };

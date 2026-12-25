@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import type { Kit, Vec3 } from "../material";
-import { ball, cylinder, group, lathe, ring, slab, stick, tube } from "../shapes";
+import { ball, cylinder, group, lathe, ring, slab, starShape, stick, tube } from "../shapes";
 import { PAINTED_AT } from "../timing";
 import { createBaseCat, type BaseCat, type Coat, type EarPose } from "./baseCat";
 import type { CatBuilder } from "./types";
@@ -19,17 +19,6 @@ function addSiameseFace(kit: Kit, cat: BaseCat) {
 
 /* ---------- clothes ---------- */
 const CLOTH = "#5533c4", LINING = "#4a2bb3", GOLD = "#ffd166";
-
-function starShape(size: number) {
-  const star = new THREE.Shape();
-  for (let i = 0; i < 10; i++) {
-    const r = i % 2 ? size * 0.44 : size;
-    const a = (i * Math.PI) / 5 + Math.PI / 2;
-    if (i) star.lineTo(Math.cos(a) * r, Math.sin(a) * r);
-    else star.moveTo(Math.cos(a) * r, Math.sin(a) * r);
-  }
-  return new THREE.ExtrudeGeometry(star, { depth: size * 0.16, bevelSize: size * 0.07, bevelThickness: size * 0.07, bevelSegments: 1 });
-}
 
 function addClothes(kit: Kit, cat: BaseCat) {
   // cape: hangs from the collar behind the arms, and ends above the tail

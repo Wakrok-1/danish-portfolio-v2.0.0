@@ -59,6 +59,18 @@ export function slab(width: number, height: number, depth: number, radius = 0.08
   return geometry.translate(0, 0, -inner / 2);
 }
 
+/** A flat star with five points */
+export function starShape(size: number) {
+  const star = new THREE.Shape();
+  for (let i = 0; i < 10; i++) {
+    const r = i % 2 ? size * 0.44 : size;
+    const a = (i * Math.PI) / 5 + Math.PI / 2;
+    if (i) star.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+    else star.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+  }
+  return new THREE.ExtrudeGeometry(star, { depth: size * 0.16, bevelSize: size * 0.07, bevelThickness: size * 0.07, bevelSegments: 1 });
+}
+
 const UP = new THREE.Vector3(0, 1, 0);
 
 /** A rounded stick from one point to another */
