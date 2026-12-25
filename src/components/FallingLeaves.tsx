@@ -97,6 +97,7 @@ export default function FallingLeaves() {
     const ro = new ResizeObserver(resize);
     ro.observe(canvas);
 
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const COUNT = 32;
     // Scatter initial leaves throughout canvas so effect is immediate
     const leaves: Leaf[] = Array.from({ length: COUNT }, () =>
@@ -121,7 +122,7 @@ export default function FallingLeaves() {
         drawLeaf(ctx, leaf);
       });
 
-      animRef.current = requestAnimationFrame(draw);
+      if (!calm) animRef.current = requestAnimationFrame(draw);
     };
 
     // Only draw while the leaves are on screen

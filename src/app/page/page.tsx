@@ -3,6 +3,7 @@ import Header from "@/components/layout/Header";
 import ClassList from "@/features/classes/ClassList";
 import Hero from "@/features/landing/Hero";
 import ProjectList from "@/features/projects/ProjectList";
+import SkillList from "@/features/skills/SkillList";
 
 export const metadata: Metadata = { title: "Danish Raimi | Page view" };
 
@@ -15,6 +16,7 @@ export default function PageView() {
         <Hero plain />
         <ClassList />
         <ProjectList />
+        <SkillList />
       </main>
     </>
   );

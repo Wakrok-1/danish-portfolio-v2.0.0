@@ -26,7 +26,7 @@ What was decided, so the work can continue from any tool.
 | What I do  | Done, see below                                                    |
 | Projects   | Built, waiting for review. See the progress log                    |
 | Experience | New. Keep company work general, no internal data                   |
-| Tech stack | Review the skill levels                                            |
+| Tech stack | Built, waiting for review. See the progress log                    |
 | Contact    | New                                                                |
 
 The CV PDF is still missing: put it in `public/` and set `cvUrl` in `src/data/profile.ts`.
@@ -76,3 +76,12 @@ The stage tries a lower resolution on slow devices and keeps it only if it helps
   - The mouse aims (needle and name in the middle, the panel dims), a click equips. Arrow keys work too.
   - No 3D and no animation library, only SVG and CSS.
   - Gaps: Iqra'Now needs a link and a screenshot. The HR system has no code link on purpose, its live page shows a company name.
+- **Tech stack** (`feature/tech-stack`, starts from `feature/project-wheel`): a keyboard with one key per skill and a cat that taps the keys.
+  - Ideas looked at: an RPG skill tree (hard to read on a phone), an inventory bag (too close to the old grid), and the keyboard with the cat. The last one was built.
+  - The Expert / Proficient / Learning dots are gone. Every key says where the skill was used instead.
+  - Text is in `src/data/skills.ts`. Gaps: JavaScript, Java, C, C++, Node.js, MongoDB, Scikit-learn, Pandas, NumPy and Jupyter have no "used in" line yet. Express, Matplotlib, Seaborn, HuggingFace, VS Code, EDA, Data Cleaning, Feature Engineering and Deep Learning from the old list were left out.
+  - Keys react to the mouse, to touch and to the visitor's own keyboard. The cat waits 7 seconds after the visitor did something. With reduced motion it stays still.
+
+### Next
+
+Experience, then Contact (one branch each, starting from the previous one), then the Reflec health check.

@@ -1,0 +1,21 @@
+.kb-case { background: var(--surface); border: 1px solid var(--border); box-shadow: 0 9px 0 var(--kb-side), 0 26px 50px rgba(0, 0, 0, 0.28); --kb-side: #0c0818; --kb-key: #30264f; --kb-key-side: #1b1433; }
+[data-theme="light"] .kb-case { --kb-side: #cfc4ee; --kb-key: #ffffff; --kb-key-side: #cdc2ea; background: #e6dff8; box-shadow: 0 9px 0 var(--kb-side), 0 22px 40px rgba(60, 40, 120, 0.16); }
+
+/* A key is a face with a thick side under it. Pressing moves the face down. */
+.kb-key { min-height: 42px; padding: 0 10px; font-size: 15px; border-radius: 11px; background: var(--kb-key); color: var(--text); font-weight: 600; white-space: nowrap; box-shadow: 0 6px 0 color-mix(in srgb, var(--key, var(--kb-key-side)) 38%, var(--kb-key-side)), inset 0 1.5px 0 rgba(255, 255, 255, 0.14); margin-bottom: 6px; transition: transform 0.09s ease, box-shadow 0.09s ease, background-color 0.2s ease, color 0.2s ease; }
+.kb-key[data-lit="true"] { background: var(--key); color: #130b2b; box-shadow: 0 6px 0 color-mix(in srgb, var(--key) 55%, #130b2b), inset 0 1.5px 0 rgba(255, 255, 255, 0.4); }
+.kb-key:active, .kb-key[data-down="true"] { transform: translateY(5px); box-shadow: 0 1px 0 var(--kb-key-side); }
+@media (min-width: 640px) { .kb-key { min-height: 50px; padding: 0 14px; font-size: 16px; } }
+.kb-screen { animation: kb-screen 0.25s ease both; }
+@keyframes kb-screen { from { opacity: 0; transform: translateY(6px); } }
+
+/* The cursor cat steps aside, there is already a cat on this keyboard */
+body:has(.kb-case:hover) .cursor-cat { opacity: 0 !important; }
+
+/* The cat */
+.kb-arm { position: absolute; top: -16px; width: 41px; pointer-events: none; transform-origin: 50% 20px; background: #39315c; border: 4px solid #130b2b; border-radius: 24px; transition: height 0.32s cubic-bezier(0.4, 0, 0.3, 1.25), transform 0.32s ease; z-index: 2; }
+.kb-cat-head { transform-origin: 50% 100%; animation: kb-breathe 3.6s ease-in-out infinite; }
+.kb-cat-eye { transform-box: fill-box; transform-origin: center; animation: kb-blink 4.8s infinite; }
+@keyframes kb-breathe { 50% { transform: translateY(3px) rotate(-1.2deg); } }
+@keyframes kb-blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.08); } }
+@media (max-width: 639px) { .kb-arm { top: -6px; } }
