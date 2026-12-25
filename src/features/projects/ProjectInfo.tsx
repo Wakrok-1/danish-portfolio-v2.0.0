@@ -18,7 +18,7 @@ function Screen({ item }: { item: Project }) {
   );
 }
 
-/** Everything about one project. Used by the panel in game view and by the list in page view. */
+/** The panel next to the wheel. The full story is further down. */
 export default function ProjectInfo({ item }: { item: Project }) {
   return (
     <>
@@ -44,12 +44,13 @@ export default function ProjectInfo({ item }: { item: Project }) {
           <li key={tool}>{tool}</li>
         ))}
       </ul>
-      {(item.url || item.code) && (
-        <div className="mt-5 flex flex-wrap gap-3">
-          {item.url && <Button href={item.url} target="_blank" rel="noopener noreferrer">Open live site</Button>}
-          {item.code && <Button href={item.code} target="_blank" rel="noopener noreferrer" variant="outline">See the code</Button>}
-        </div>
-      )}
+      <div className="mt-5 flex flex-wrap items-center gap-3">
+        <Button href="#project-story">
+          See how I built it
+          <svg viewBox="0 0 20 20" className="ml-2 h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10 3 V16 M4.5 11 L10 16.5 L15.5 11" /></svg>
+        </Button>
+        {item.url && <Button href={item.url} target="_blank" rel="noopener noreferrer" variant="outline">Open live site</Button>}
+      </div>
     </>
   );
 }

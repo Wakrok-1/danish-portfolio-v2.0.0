@@ -102,8 +102,12 @@ The stage tries a lower resolution on slow devices and keeps it only if it helps
   - `/study` shows where each skill was used. The live site answers 404, it only opens on localhost and on Vercel preview links.
   - The public CV is a copy without the References part, because it has the private contact of someone else.
 
+- **Project stories** (`feature/project-stories`, starts from `feature/page-view`): under the wheel, scrolling follows a line over a map, from the pain to the result of the equipped project.
+  - Text and demos are in `src/data/projectStories.ts`, one list of steps per project. Demo kinds: talk, picture, compare, frames, bars, flow, fixes, ticks. A new kind gets a component in `src/features/projects/story/demos.tsx`.
+  - `useWalk` moved to `src/components/walk` and is shared with Experience.
+  - Gap: the hard part of Iqra'Now (training the model, how well it works).
+
 ### Next
 
-1. Project stories: scroll through the pain, the idea and the solution of the project you equipped.
-2. Experience, second version: cartoon Danish with a tuxedo cat on a leash, uniforms, IIUM mosque and Jabil Plant 1, with an opening inspired by silhouette title sequences. Waits for photos.
-3. The Reflec health check (other repo).
+1. Experience, second version: cartoon Danish with a tuxedo cat on a leash, uniforms, IIUM mosque and Jabil Plant 1, with an opening inspired by silhouette title sequences. Waits for photos.
+2. The Reflec health check (other repo).

@@ -7,7 +7,11 @@ import { useEffect, useRef, useState, type RefObject } from "react";
  * The position goes straight into the CSS variable --walk (0 = first stop, 1 = second...),
  * so React only has to work when a new stop is reached.
  */
-export function useWalk(section: RefObject<HTMLElement | null>, count: number) {
+export function useWalk(section: RefObject<HTMLElement | null>, count: number, onMove?: (position: number) => void) {
+  const move = useRef(onMove);
+  useEffect(() => {
+    move.current = onMove;
+  });
   const [at, setAt] = useState(0);
   const [between, setBetween] = useState(false); // far from any stop
   const [walk, setWalk] = useState<{ moving: boolean; back: boolean }>({ moving: false, back: false });
@@ -31,6 +35,7 @@ export function useWalk(section: RefObject<HTMLElement | null>, count: number) {
       const part = Math.min(1, Math.max(0, (raw - stop - 0.2) / 0.6));
       const position = stop + part * part * (3 - 2 * part);
       el.style.setProperty("--walk", position.toFixed(4));
+      move.current?.(position);
       setAt(Math.round(position));
       setBetween(Math.abs(position - Math.round(position)) > 0.14);
 
