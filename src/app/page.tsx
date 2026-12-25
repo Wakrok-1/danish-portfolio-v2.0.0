@@ -1,41 +1,26 @@
-"use client";
-
-import { useState } from "react";
-import dynamic from "next/dynamic";
-import HeroSection from "@/components/HeroSection";
-import SocialBar from "@/components/SocialBar";
-import TechStack from "@/components/TechStack";
-import AudioPlayer from "@/components/AudioPlayer";
-import WhatIDo from "@/components/WhatIDo";
-import MarqueeBar from "@/components/MarqueeBar";
 import FallingLeaves from "@/components/FallingLeaves";
+import Header from "@/components/layout/Header";
+import MusicPlayer from "@/components/layout/MusicPlayer";
+import { CursorCat, ProjectWheel } from "@/components/lazy";
+import MarqueeBar from "@/components/MarqueeBar";
+import TechStack from "@/components/TechStack";
+import WhatIDo from "@/components/WhatIDo";
+import Hero from "@/features/landing/Hero";
+import Intro from "@/features/landing/Intro";
 
-// SSR disabled for components that do floating-point SVG math or canvas
-const CursorCat     = dynamic(() => import("@/components/CursorCat"),     { ssr: false });
-const ProjectWheel  = dynamic(() => import("@/components/ProjectWheel"),  { ssr: false });
-const LoadingScreen = dynamic(() => import("@/components/LoadingScreen"), { ssr: false });
-
+/** Game view. The landing page is new; the sections below it are next in line. */
 export default function HomePage() {
-  const [loaded, setLoaded] = useState(false);
-
   return (
     <>
-      {!loaded && <LoadingScreen onComplete={() => setLoaded(true)} />}
-
-      <main
-        className="relative min-h-screen overflow-x-hidden"
-        style={{
-          background: "var(--bg)",
-          opacity: loaded ? 1 : 0,
-          transition: "opacity 0.4s ease",
-        }}
-      >
+      <Intro />
+      <div className="intro-hide">
         <CursorCat />
-        <AudioPlayer />
-        <SocialBar />
+      </div>
+      <Header view="game" />
+      <MusicPlayer />
 
-        {/* ── Hero ── */}
-        <HeroSection />
+      <main className="relative overflow-x-clip">
+        <Hero />
 
         {/* ── Marquee separator ── */}
         <MarqueeBar />
@@ -91,7 +76,7 @@ export default function HomePage() {
           {/* Subtle vignette so leaves don't compete with text */}
           <div
             className="absolute inset-0 pointer-events-none"
-            style={{ background: "radial-gradient(ellipse at 50% 50%, transparent 40%, rgba(5,5,5,0.55) 100%)", zIndex: 1 }}
+            style={{ background: "radial-gradient(ellipse at 50% 50%, transparent 40%, var(--bg) 130%)", zIndex: 1 }}
           />
 
           <div className="relative w-full max-w-6xl" style={{ zIndex: 2 }}>
