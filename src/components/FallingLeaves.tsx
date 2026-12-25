@@ -124,8 +124,14 @@ export default function FallingLeaves() {
       animRef.current = requestAnimationFrame(draw);
     };
 
-    draw();
+    // Only draw while the leaves are on screen
+    const io = new IntersectionObserver(([entry]) => {
+      cancelAnimationFrame(animRef.current);
+      if (entry.isIntersecting) draw();
+    });
+    io.observe(canvas);
     return () => {
+      io.disconnect();
       cancelAnimationFrame(animRef.current);
       ro.disconnect();
     };

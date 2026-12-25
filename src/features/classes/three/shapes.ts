@@ -12,8 +12,8 @@ export const ring = (radius: number, thickness: number, arc = Math.PI * 2) =>
   new THREE.TorusGeometry(radius, thickness, 10, 40, arc);
 
 /** Spins a profile of [radius, height] points around, like clay on a wheel */
-export function lathe(profile: [number, number][], sides = 36) {
-  const points = new THREE.SplineCurve(profile.map((p) => new THREE.Vector2(...p))).getPoints(24);
+export function lathe(profile: [number, number][], sides = 36, steps = 24) {
+  const points = new THREE.SplineCurve(profile.map((p) => new THREE.Vector2(...p))).getPoints(steps);
   points.forEach((p) => (p.x = Math.max(0, p.x)));
   if (THREE.ShapeUtils.area(points) < 0) points.reverse(); // keep the outside facing out
   return new THREE.LatheGeometry(points, sides);
@@ -73,7 +73,7 @@ export function stick(kit: Kit, parent: THREE.Object3D, from: Vec3, to: Vec3, ra
 
 /** A tuft of fur: a soft, slightly bent cone that starts at `at` and points along `way` */
 export function tuft(kit: Kit, parent: THREE.Object3D, at: Vec3, way: Vec3, length: number, radius: number, color: string, options?: PartOptions) {
-  const shape = lathe([[0, -0.12 * length], [radius, 0], [radius * 0.72, length * 0.45], [0, length]], 14);
+  const shape = lathe([[0, -0.12 * length], [radius, 0], [radius * 0.72, length * 0.45], [0, length]], 10, 8);
   const mesh = kit.add(parent, shape, color, { position: at, ...options });
   mesh.quaternion.setFromUnitVectors(UP, new THREE.Vector3(...way).normalize());
   return mesh;

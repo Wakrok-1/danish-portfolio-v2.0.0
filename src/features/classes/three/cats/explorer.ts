@@ -1,7 +1,7 @@
 import type { Vec3 } from "../material";
 import { ball, cylinder, group, lathe, ring, slab, stick, tube } from "../shapes";
 import { PAINTED_AT } from "../timing";
-import { blackCoat, createBaseCat, EAR_DEPTH, earHole, HAT_EARS, onBody } from "./baseCat";
+import { blackCoat, createBaseCat, HAT_EARS } from "./baseCat";
 import type { CatBuilder } from "./types";
 
 const STRAW = "#d9a866", LEATHER = "#a8744a", CREAM = "#fff1cf";
@@ -21,7 +21,6 @@ export const createExplorer: CatBuilder = (kit, accent) => {
   kit.add(hat, lathe([[0.36, 0.03], [0.5, -0.005], [0.68, 0], [0.76, 0.05], [0.7, 0.012], [0.5, -0.05], [0.36, -0.03]], 56), STRAW, { scale: [1, 1, 0.92] });
   kit.add(hat, cylinder(0.372, 0.392, 0.09, 48), accent, { position: [0, 0.06, 0] });
   for (const x of [-1, 1]) kit.add(cat.head, ring(0.185, 0.022), CREAM, { position: [x * 0.225, 0.04, 0.485], rotation: [0, x * 0.2, 0], gloss: 0.6 });
-  for (const ear of cat.ears) kit.add(ear, earHole(), "#c08f4f", { scale: [1, 1, EAR_DEPTH + 0.04] });
   // the arms of the glasses run around the head
   for (const x of [-1, 1]) kit.add(cat.head, tube([[x * 0.4, 0.06, 0.44], [x * 0.52, 0.07, 0.27], [x * 0.585, 0.08, 0.05]], 0.018, 14), CREAM);
   stick(kit, cat.head, [-0.05, 0.06, 0.53], [0.05, 0.06, 0.53], 0.018, CREAM);
@@ -32,9 +31,9 @@ export const createExplorer: CatBuilder = (kit, accent) => {
   kit.add(glass, ring(0.23, 0.038), "#ffd166", { position: [0, 0.44, 0], gloss: 0.6 });
   kit.add(glass, cylinder(0.21, 0.21, 0.02, 40), "#bff0ff", { position: [0, 0.44, 0], rotation: [Math.PI / 2, 0, 0], line: 0, opacity: 0.4, glow: 0.6 });
   // the strap follows the body from the left shoulder down to the bag on his hip
-  const strap = Array.from({ length: 9 }, (_, i) => onBody(0.94 - i * 0.066, -0.75 + i * 0.255, 0.025));
+  const strap = Array.from({ length: 9 }, (_, i) => cat.skin.at(0.94 - i * 0.066, -0.75 + i * 0.255, 0.025));
   kit.add(cat.body, tube(strap, 0.03), "#8a5a3c");
-  kit.add(cat.body, slab(0.3, 0.26, 0.14, 0.06), LEATHER, { position: onBody(0.36, 1.25, 0.1), rotation: [0, 1.25, 0] });
+  kit.add(cat.body, slab(0.3, 0.26, 0.14, 0.06), LEATHER, { position: cat.skin.at(0.36, 1.25, 0.1), rotation: [0, 1.25, 0] });
 
   // the chart
   const chart = group(cat.root, [-1.16, 0.1, 0.32], [0, 0.45, 0]);

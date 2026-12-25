@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { classes } from "@/data/classes";
 import { createCat } from "./cats";
 import type { SharedUniforms, Vec3 } from "./material";
+import { createStats } from "./stats";
 import { PAINTED, PAINT_DELAY, PAINT_SPEED, SKETCH } from "./timing";
 
 export interface Stage {
@@ -35,8 +36,11 @@ const clamp = (n: number, low = 0, high = 1) => Math.min(high, Math.max(low, n))
 export function createStage(canvas: HTMLCanvasElement, first: number, onPick: (index: number) => void): Stage {
   const root = document.documentElement;
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+  const density = window.devicePixelRatio || 1;
+  // very sharp screens hide jagged edges by themselves, so they skip the extra smoothing
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: density < 2, powerPreference: "high-performance" });
+  renderer.setPixelRatio(Math.min(density, 1.5));
+  const stats = createStats(renderer);
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(26, 1, 0.1, 60);
@@ -74,6 +78,21 @@ export function createStage(canvas: HTMLCanvasElement, first: number, onPick: (i
 
   const wake = () => {
     if (!request) request = requestAnimationFrame(frame);
+  };
+
+  /** Slow device? Draw at a lower resolution until it keeps up. */
+  const pace = { total: 0, frames: 0 };
+  const keepPace = (elapsed: number) => {
+    if (elapsed > 250) return; // the tab was hidden or the section was off screen
+    pace.total += elapsed;
+    if (++pace.frames < 45) return;
+    const average = pace.total / pace.frames;
+    pace.total = pace.frames = 0;
+    const ratio = renderer.getPixelRatio();
+    if (average > 24 && ratio > 0.7) {
+      renderer.setPixelRatio(Math.max(0.7, ratio * 0.8));
+      resize();
+    }
   };
 
   const readTheme = () => {
@@ -146,6 +165,7 @@ export function createStage(canvas: HTMLCanvasElement, first: number, onPick: (i
   function frame(now: number) {
     request = 0;
     const dt = clamp((now - last) / 1000, 0, 0.05);
+    if (!calm) keepPace(now - last);
     last = now;
     time += dt;
     look.x = follow(look.x, aim.x, 5, dt);
@@ -162,6 +182,7 @@ export function createStage(canvas: HTMLCanvasElement, first: number, onPick: (i
       disc.scale.setScalar(calm ? 1 : 0.86 + 0.14 * grow + Math.sin(grow * Math.PI) * 0.05);
     }
     renderer.render(scene, camera);
+    stats?.frame();
     if (visible && (!calm || time < 1.5)) wake();
   }
 
@@ -250,6 +271,7 @@ export function createStage(canvas: HTMLCanvasElement, first: number, onPick: (i
       cancelAnimationFrame(request);
       request = -1; // wake() does nothing from now on
       events.abort();
+      stats?.remove();
       seen.disconnect();
       size.disconnect();
       theme.disconnect();

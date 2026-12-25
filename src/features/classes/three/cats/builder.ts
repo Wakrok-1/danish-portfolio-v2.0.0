@@ -2,7 +2,7 @@ import * as THREE from "three";
 import type { Kit, Vec3 } from "../material";
 import { ball, cylinder, group, ring, slab, stick, tube, tuft } from "../shapes";
 import { PAINTED_AT } from "../timing";
-import { createBaseCat, EAR_DEPTH, earHole, HAT_EARS, onBody, wrap, type Coat } from "./baseCat";
+import { createBaseCat, type Coat, type EarPose } from "./baseCat";
 import type { CatBuilder } from "./types";
 
 /* ---------- the breed: Maine Coon, brown tabby ---------- */
@@ -18,7 +18,7 @@ function addMaineCoonFur(kit: Kit, cat: ReturnType<typeof createBaseCat>) {
     for (let i = 0; i < count; i++) {
       const a = (i / count) * Math.PI * 2 + (count === 11 ? 0.28 : 0);
       const x = Math.sin(a), z = Math.cos(a);
-      tuft(kit, cat.body, [x * 0.27, height, z * 0.25 + 0.02], [x, -0.95, z], length * (0.62 + 0.55 * Math.max(0, z)), radius, color, { line: 1.8 });
+      tuft(kit, cat.body, cat.skin.at(height, a, 0.01), [x, -0.95, z], length * (0.62 + 0.55 * Math.max(0, z)), radius, color, { line: 1.8 });
     }
   }
   // cheeks, ear tips and the M on the forehead
@@ -48,17 +48,18 @@ interface SuitPart {
   part: THREE.Group;
   home: THREE.Vector3;
   turn: THREE.Euler;
-  /** Where it flies in from, and how much it spins on the way */
-  away: THREE.Vector3;
-  spin: THREE.Vector3;
+  /** Where it floats around him while he is being painted */
+  hover: THREE.Vector3;
   /** Seconds after the cat was picked */
   at: number;
+  /** Clothes that go around him open up on the way in, then close */
+  wraps: boolean;
 }
-const BURST = 0.4; // the suit flies apart in this time
+const BURST = 0.45; // the suit floats off him in this time
 const CLICK = 0.5; // each part takes this long to land
 const START = PAINTED_AT; // never dress a cat that is still a sketch
-const HAT_LANDS = START + 1.45;
-const EAR_SIZE = 1.14;
+const HAT_LANDS = START + 1.3;
+const EARS: EarPose = { x: 0.55, y: 0.22, tilt: 0.8 }; // low and wide, so the hat sits between them
 
 const BLUE = "#2f7fd6", INDIGO = "#4a3f8f", PAPER = "#fff6e6", AMBER = "#ffb02e", GREEN = "#7dffb0";
 
@@ -76,56 +77,55 @@ function browserWindow(kit: Kit, parent: THREE.Object3D, width: number, height: 
 }
 
 function createSuit(kit: Kit, cat: ReturnType<typeof createBaseCat>, leftPaw: Vec3, rightPaw: Vec3) {
+  const { skin } = cat;
   const parts: SuitPart[] = [];
-  const part = (parent: THREE.Object3D, at: number, home: Vec3, away: Vec3, spin: Vec3, turn: Vec3 = [0, 0, 0]) => {
-    const made = group(parent, home, turn);
-    parts.push({ part: made, home: made.position.clone(), turn: made.rotation.clone(), away: new THREE.Vector3(...away), spin: new THREE.Vector3(...spin), at: START + at });
+  const part = (parent: THREE.Object3D, at: number, home: Vec3, hover: Vec3, options: { turn?: Vec3; wraps?: boolean } = {}) => {
+    const made = group(parent, home, options.turn);
+    parts.push({ part: made, home: made.position.clone(), turn: made.rotation.clone(), hover: new THREE.Vector3(...hover), at: START + at, wraps: !!options.wraps });
     return made;
   };
-  const arms = [
-    { x: -1, elbow: new THREE.Vector3(...cat.elbows[0]), paw: new THREE.Vector3(...leftPaw) },
-    { x: 1, elbow: new THREE.Vector3(...cat.elbows[1]), paw: new THREE.Vector3(...rightPaw) },
-  ];
+  const arms = [-1, 1].map((x, i) => ({
+    x,
+    shoulder: new THREE.Vector3(...cat.shoulders[i]),
+    elbow: new THREE.Vector3(...cat.elbows[i]),
+    paw: new THREE.Vector3(...(i ? rightPaw : leftPaw)),
+  }));
 
-  // 1. boots: each is a database, big enough to hold the whole paw
-  for (const x of [-1, 1]) {
-    const boot = part(cat.body, x > 0 ? 0.1 : 0, [x * 0.29, 0.13, 0.33], [x * 1.1, 0.25, 0.7], [0, x * 4, 0]);
-    for (const y of [-0.066, 0.066]) {
-      kit.add(boot, cylinder(0.23, 0.23, 0.12, 36), BLUE, { position: [0, y, 0], scale: [1, 1, 1.4], gloss: 0.4 });
-      kit.add(boot, ball(0.024, 10), GREEN, { position: [0.09, y, 0.3], line: 0, glow: 1 });
-      kit.add(boot, slab(0.12, 0.022, 0.02, 0.01, 0.005), "#a9dcff", { position: [-0.03, y, 0.32], line: 0, glow: 0.6 });
+  // 1. boots: two small databases, low enough to show his legs
+  for (const [i, x] of [-1, 1].entries()) {
+    const [footX, , footZ] = cat.feet[i];
+    const boot = part(cat.body, i * 0.1, [footX, 0.12, footZ + 0.03], [x * 1.12, 0.2, 0.75]);
+    for (const y of [-0.06, 0.06]) {
+      kit.add(boot, cylinder(0.205, 0.205, 0.11, 32), BLUE, { position: [0, y, 0], scale: [1, 1, 1.32], gloss: 0.4 });
+      kit.add(boot, ball(0.022, 10), GREEN, { position: [0.08, y, 0.25], line: 0, glow: 1 });
+      kit.add(boot, slab(0.1, 0.02, 0.02, 0.01, 0.005), "#a9dcff", { position: [-0.03, y, 0.268], line: 0, glow: 0.6 });
     }
   }
 
-  // 2. vest: wraps around the body, code tag on the chest
-  const vest = part(cat.body, 0.28, [0, 0, 0], [0, -1.2, 0.5], [0, 5, 0]);
-  kit.add(vest, wrap(0.2, 0.76, 0.045), INDIGO);
-  kit.add(vest, wrap(0.17, 0.25, 0.062), AMBER);
-  const sign = (from: [number, number], to: [number, number], color: string) =>
-    stick(kit, vest, onBody(from[1], from[0], 0.055), onBody(to[1], to[0], 0.055), 0.019, color, { line: 0, glow: 0.8 });
+  // 2. jacket: short and open, so his belly shows. < on one side, > on the other
+  const open = 0.62;
+  const jacket = part(cat.body, 0.25, [0, 0, 0], [-1.45, 0.95, 0.3], { wraps: true });
+  kit.add(jacket, skin.wrap(0.4, 0.8, 0.045, open), INDIGO, { twoSided: true });
+  kit.add(jacket, skin.wrap(0.38, 0.45, 0.062, open), AMBER, { twoSided: true });
   for (const x of [-1, 1]) {
-    sign([x * 0.2, 0.52], [x * 0.42, 0.42], PAPER);
-    sign([x * 0.42, 0.42], [x * 0.2, 0.32], PAPER);
+    kit.add(jacket, tube([0.39, 0.52, 0.66, 0.8].map((y) => skin.at(y, x * open, 0.03)), 0.036, 16), AMBER);
+    const tag = (y: number, angle: number) => skin.at(y, x * angle, 0.056);
+    stick(kit, jacket, tag(0.67, 0.86), tag(0.585, 1.02), 0.019, PAPER, { line: 0, glow: 0.8 });
+    stick(kit, jacket, tag(0.585, 1.02), tag(0.5, 0.86), 0.019, PAPER, { line: 0, glow: 0.8 });
   }
-  sign([-0.06, 0.32], [0.06, 0.52], AMBER);
 
-  // 3. backpack: the server, resting on the vest with straps over it
-  const pack = part(cat.body, 0.55, [0, 0.62, -0.62], [0, 0.6, -1.4], [3, 0, 0]);
-  kit.add(pack, slab(1.24, 0.66, 0.3, 0.1), "#5d50ab");
+  // 3. backpack: the server
+  const pack = part(cat.body, 0.5, [0, 0.66, -(skin.radius(0.6) * 0.9 + 0.2)], [1.5, 1.3, 0.3]);
+  kit.add(pack, slab(1.5, 0.66, 0.3, 0.1), "#5d50ab");
   for (const x of [-1, 1]) {
-    for (const y of [0.18, 0.02, -0.14]) kit.add(pack, ball(0.036, 12), y === 0.02 ? "#ffd166" : GREEN, { position: [x * 0.55, y, 0.15], line: 0, glow: 1 });
-    kit.add(pack, cylinder(0.055, 0.07, 0.36, 18), "#c9d3e6", { position: [x * 0.46, 0.46, -0.02], gloss: 0.5 });
-  }
-  const straps = part(cat.body, 0.7, [0, 0, 0], [0, 0.2, 1.3], [0, 0, 0]);
-  for (const x of [-1, 1]) {
-    const path = [0.24, 0.4, 0.56, 0.72].map((y) => onBody(y, x * 0.78, 0.05));
-    kit.add(straps, tube(path, 0.032, 16), AMBER);
+    for (const y of [0.18, 0.02, -0.14]) kit.add(pack, ball(0.036, 12), y === 0.02 ? "#ffd166" : GREEN, { position: [x * 0.67, y, 0.15], line: 0, glow: 1 });
+    kit.add(pack, cylinder(0.055, 0.07, 0.36, 18), "#c9d3e6", { position: [x * 0.56, 0.46, -0.02], gloss: 0.5 });
   }
 
   // 4. gloves and cuffs, lined up with each arm
   const up = new THREE.Vector3(0, 1, 0);
   for (const { x, elbow, paw } of arms) {
-    const glove = part(cat.body, 0.86, [paw.x, paw.y, paw.z], [x * 1.2, -0.2, 0.9], [4, 0, 0]);
+    const glove = part(cat.body, 0.72, [paw.x, paw.y, paw.z], [x * 1.4, 0.62, 0.7]);
     kit.add(glove, ball(0.172), "#5d50ab");
     const back = elbow.clone().sub(paw).normalize();
     const turn = new THREE.Quaternion().setFromUnitVectors(up, back);
@@ -138,10 +138,9 @@ function createSuit(kit: Kit, cat: ReturnType<typeof createBaseCat>, leftPaw: Ve
   }
 
   // 5. shoulder guards: a cap around each upper arm, with a browser window on it
-  for (const { x, elbow } of arms) {
-    const shoulder = new THREE.Vector3(x * 0.27, 0.86, 0.12);
-    const spot = shoulder.clone().lerp(elbow, 0.62);
-    const guard = part(cat.body, 0.98 + (x > 0 ? 0.08 : 0), [spot.x, spot.y, spot.z], [x * 1.3, 0.8, 0.3], [0, x * 5, x * 2]);
+  for (const { x, shoulder, elbow } of arms) {
+    const spot = shoulder.clone().lerp(elbow, 0.5);
+    const guard = part(cat.body, 0.86 + (x > 0 ? 0.08 : 0), [spot.x, spot.y, spot.z], [x * 1.15, 1.95, 0.4]);
     kit.add(guard, ball(0.165), INDIGO, { scale: [1, 1.05, 1] });
     const plate = group(guard, [x * 0.12, 0.09, 0.13], [-0.35, x * 0.6, -x * 0.35]);
     browserWindow(kit, plate, 0.36, 0.28);
@@ -150,7 +149,7 @@ function createSuit(kit: Kit, cat: ReturnType<typeof createBaseCat>, leftPaw: Ve
   }
 
   // 6. the wrench, held inside the glove
-  const wrench = part(cat.body, 1.08, [rightPaw[0], rightPaw[1], rightPaw[2] + 0.02], [1.1, 1.0, 0.6], [0, 0, -7], [0, 0, -0.28]);
+  const wrench = part(cat.body, 0.95, [rightPaw[0], rightPaw[1], rightPaw[2] + 0.02], [1.65, 1.85, 0.5], { turn: [0, 0, -0.28] });
   kit.add(wrench, slab(0.12, 0.8, 0.09, 0.05), "#c9d3e6", { position: [0, 0.16, 0], gloss: 0.6 });
   const jaw = new THREE.Shape();
   jaw.absarc(0, 0, 0.2, Math.PI * 0.5 + 0.55, Math.PI * 2.5 - 0.55, false);
@@ -158,49 +157,40 @@ function createSuit(kit: Kit, cat: ReturnType<typeof createBaseCat>, leftPaw: Ve
   jaw.lineTo(-0.07, 0);
   kit.add(wrench, new THREE.ExtrudeGeometry(jaw, { depth: 0.07, bevelSize: 0.015, bevelThickness: 0.015, bevelSegments: 2, curveSegments: 20 }), "#c9d3e6", { position: [0, 0.66, -0.035], gloss: 0.6 });
 
-  // 7. the hard hat lands last: bigger than his head, with holes for the ears
-  const hat = part(cat.head, HAT_LANDS - START - CLICK * 0.6, [0, 0.2, 0], [0, 1.6, 0.2], [0, 6, 0]);
-  kit.add(hat, new THREE.SphereGeometry(1, 40, 20, 0, Math.PI * 2, 0, Math.PI / 2), AMBER, { scale: [0.56, 0.39, 0.52], gloss: 0.7, twoSided: true });
-  kit.add(hat, ring(1, 0.055), AMBER, { rotation: [Math.PI / 2, 0, 0], scale: [0.56, 0.52, 0.5] });
-  kit.add(hat, cylinder(0.5, 0.5, 0.035, 40), "#ffc65c", { position: [0, -0.005, 0.2], scale: [0.86, 1, 1] });
-  kit.add(hat, tube([[0, 0.05, 0.52], [0, 0.27, 0.38], [0, 0.4, 0], [0, 0.27, -0.38], [0, 0.05, -0.52]], 0.05), "#ffd37a");
-  for (const x of [-1, 1]) {
-    kit.add(hat, earHole(), "#ffc65c", {
-      position: [x * HAT_EARS.x, HAT_EARS.y - 0.2, 0],
-      rotation: [0, 0, -x * HAT_EARS.tilt],
-      scale: [EAR_SIZE, EAR_SIZE, EAR_SIZE * (EAR_DEPTH + 0.04)],
-    });
-  }
+  // 7. a small hard hat, lands last, on top of his head and clear of his ears
+  const hat = part(cat.head, HAT_LANDS - START - CLICK * 0.6, [0, 0.375, 0], [0, 1.05, 0.1]);
+  kit.add(hat, new THREE.SphereGeometry(1, 36, 18, 0, Math.PI * 2, 0, Math.PI / 2), AMBER, { scale: [0.345, 0.3, 0.36], gloss: 0.7, twoSided: true });
+  kit.add(hat, cylinder(0.36, 0.37, 0.045, 44), AMBER, { scale: [1, 1, 1.04] });
+  kit.add(hat, cylinder(0.33, 0.33, 0.035, 40), "#ffc65c", { position: [0, -0.005, 0.15], scale: [0.95, 1, 1] });
+  kit.add(hat, tube([[0, 0.04, 0.36], [0, 0.2, 0.26], [0, 0.305, 0], [0, 0.2, -0.26], [0, 0.04, -0.36]], 0.04), "#ffd37a");
 
   /** `since` is the time since he was picked. Not picked means Infinity, and the suit is simply on. */
-  return (since: number) => {
-    for (const { part: piece, home, turn, away, spin, at } of parts) {
-      const apart = clamp(since / BURST);
+  return (time: number, since: number) => {
+    parts.forEach(({ part: piece, home, turn, hover, at, wraps }, i) => {
       const landing = clamp((since - at) / CLICK);
-      const on = landing > 0 ? easeOutBack(landing) : (1 - apart) ** 3;
-      // out of sight between flying off and flying back in
-      piece.visible = landing > 0 || apart < 1;
+      const on = landing > 0 ? easeOutBack(landing) : (1 - clamp(since / BURST)) ** 3;
       const off = 1 - on;
-      piece.position.copy(home).addScaledVector(away, off);
-      piece.rotation.set(turn.x + spin.x * off, turn.y + spin.y * off, turn.z + spin.z * off);
-      // small while away, and a quick pop when it clicks on
-      const pop = landing > 0.55 && landing < 1 ? Math.sin(((landing - 0.55) / 0.45) * Math.PI) * 0.12 : 0;
-      piece.scale.setScalar(Math.max(0.001, 0.55 + 0.45 * clamp(on) + pop));
-    }
+      piece.position.lerpVectors(home, hover, off);
+      piece.position.y += Math.sin(time * 2.2 + i * 1.3) * 0.045 * clamp(off); // floats while it waits
+      piece.rotation.set(turn.x, turn.y + off * Math.PI * 2, turn.z); // one full turn on the way
+      const middle = landing > 0 && landing < 1 ? Math.sin(landing * Math.PI) : 0;
+      piece.scale.setScalar(1 - 0.32 * clamp(off) + middle * (wraps ? 0.5 : 0.1));
+    });
   };
 }
 
 export const createBuilder: CatBuilder = (kit, accent) => {
-  const leftPaw: Vec3 = [-0.56, 0.66, 0.42];
-  const rightPaw: Vec3 = [0.6, 0.98, 0.36];
-  const cat = createBaseCat(kit, { coat: COAT, collar: accent, leftPaw, rightPaw, earSize: EAR_SIZE, earPose: HAT_EARS, tail: false, muzzle: 1.04 });
+  const leftPaw: Vec3 = [-0.76, 0.62, 0.48];
+  const rightPaw: Vec3 = [0.8, 0.96, 0.42];
+  const cat = createBaseCat(kit, { coat: COAT, collar: accent, leftPaw, rightPaw, earSize: 1.14, earPose: EARS, tail: false, muzzle: 1.04, girth: 1.38 });
+  cat.head.scale.setScalar(1.06);
   addMaineCoonFur(kit, cat);
   const wear = createSuit(kit, cat, leftPaw, rightPaw);
 
   return {
     ...cat,
     tick(time, since) {
-      wear(since);
+      wear(time, since);
       // he ducks a little when the hat lands
       const bump = clamp((since - HAT_LANDS) / 0.4);
       cat.head.position.y = 1.46 - (bump > 0 && bump < 1 ? Math.sin(bump * Math.PI) * 0.09 : 0);

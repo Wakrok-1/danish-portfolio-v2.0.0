@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import type { Vec3 } from "../material";
 import { ball, cylinder, group, ring, stick, tube } from "../shapes";
-import { blackCoat, createBaseCat, EAR_DEPTH, earHole, HAT_EARS } from "./baseCat";
+import { blackCoat, createBaseCat, HAT_EARS } from "./baseCat";
 import type { CatBuilder } from "./types";
 
 const CLOTH = "#5533c4", GOLD = "#ffd166";
@@ -26,8 +26,6 @@ export const createWizard: CatBuilder = (kit) => {
   kit.add(hat, cone, CLOTH);
   kit.add(hat, cylinder(0.8, 0.8, 0.05, 56), CLOTH, { scale: [1, 1, 0.94] });
   kit.add(hat, cylinder(0.4, 0.435, 0.12, 48), GOLD, { position: [0.01, 0.08, 0] });
-
-  for (const ear of cat.ears) kit.add(ear, earHole(), "#7352e0", { scale: [1, 1, EAR_DEPTH + 0.04] });
 
   const star = new THREE.Shape();
   for (let i = 0; i < 10; i++) {
