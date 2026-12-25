@@ -72,7 +72,7 @@ export function useSkillKeys(section: RefObject<HTMLElement | null>) {
     const catTurn = () => {
       if (document.hidden || performance.now() < quietUntil.current) return;
       let next = last;
-      while (next === last || !allSkills[next].used) next = Math.floor(Math.random() * allSkills.length);
+      while (next === last) next = Math.floor(Math.random() * allSkills.length);
       last = next;
       tap(next);
     };

@@ -1,14 +1,13 @@
-import Link from "next/link";
 import CvButton from "@/components/ui/CvButton";
 import Icon from "@/components/ui/Icon";
-import ThemeToggle from "@/components/ui/ThemeToggle";
 import { profile } from "@/data/profile";
 import { socials } from "@/data/socials";
+import LampCord from "./LampCord";
+import ViewSwitch from "./ViewSwitch";
+import "./header.css";
 
 /** Sticky header, shared by the game view (/) and the page view (/page). */
 export default function Header({ view }: { view: "game" | "page" }) {
-  const other = view === "game" ? { href: "/page", label: "Page view" } : { href: "/", label: "Game view" };
-
   return (
     <header
       id="site-header"
@@ -19,7 +18,7 @@ export default function Header({ view }: { view: "game" | "page" }) {
           {profile.firstName} <span className="text-accent">{profile.lastName}</span>
         </a>
 
-        <nav aria-label="Social links" className="order-last flex w-full justify-between lg:order-none lg:w-auto">
+        <nav aria-label="Social links" className="order-last flex w-full justify-between pr-11 lg:order-none lg:w-auto lg:pr-0">
           {socials.map((s) => (
             <a
               key={s.name}
@@ -35,14 +34,9 @@ export default function Header({ view }: { view: "game" | "page" }) {
           ))}
         </nav>
 
-        <Link
-          href={other.href}
-          className="grid min-h-[44px] place-items-center whitespace-nowrap px-3 font-body font-medium text-ink transition-colors hover:text-accent"
-        >
-          {other.label}
-        </Link>
-        <ThemeToggle />
-        <CvButton label="CV" size="sm" />
+        <span className="hidden sm:block"><CvButton label="CV" size="sm" /></span>
+        <ViewSwitch view={view} />
+        <LampCord />
       </div>
     </header>
   );

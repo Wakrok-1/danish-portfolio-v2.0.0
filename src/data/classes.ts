@@ -49,6 +49,7 @@ export const classes: SkillClass[] = [
     proof: {
       name: "Iqra’Now",
       about: "My final year project. It listens to Quran recitation and checks the Tajweed.",
+      url: "https://iqranow.vercel.app",
     },
     tools: ["Python", "TensorFlow", "librosa"],
   },

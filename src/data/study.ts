@@ -1,0 +1,37 @@
+/**
+ * My own study notes: where I used each skill, so I can explain it in an interview.
+ * Only the study page reads this. A skill without a note is a gap to fill.
+ */
+export const studyNotes: Record<string, string> = {
+  "Python": "Iqra’Now, and the backend of the HR Feedback System",
+  "SQL": "Transport demand forecasting at Jabil, and the HR Feedback System",
+  "TypeScript": "InterviewIQ, the HR Feedback System and this site",
+  "JavaScript": "The first version of the HR feedback system at Jabil, with HTML and CSS",
+  "C#": "My job, together with .NET",
+  "HTML5": "North Sumatra Travel, by hand and without a framework",
+  "CSS3": "North Sumatra Travel, by hand and without a framework",
+  "React": "The HR Feedback System and SportAddict",
+  "Next.js": "InterviewIQ and this site",
+  "Tailwind CSS": "InterviewIQ, the HR Feedback System, SportAddict and this site",
+  "Framer Motion": "This site",
+  "FastAPI": "The whole backend of the HR Feedback System",
+  "REST API": "The HR Feedback System",
+  ".NET": "My job, together with C#",
+  "PostgreSQL": "The HR Feedback System and InterviewIQ",
+  "Supabase": "Login and database of InterviewIQ, and the HR Feedback System",
+  "MySQL": "Transport demand forecasting at Jabil",
+  "NumPy": "Preparing recitation audio for Iqra’Now",
+  "TensorFlow": "Iqra’Now",
+  "PyTorch": "A language processing project at university",
+  "librosa": "Turning recitation audio into data for Iqra’Now",
+  "Groq LLMs": "Scoring answers in InterviewIQ, sorting cases in the HR Feedback System",
+  "Whisper": "The exact transcripts in InterviewIQ",
+  "MediaPipe": "Eye contact and posture in InterviewIQ",
+  "HuggingFace": "Transformers, in a language processing project at university",
+  "Git": "Every project here",
+  "GitHub": "Every project here, with branches and pull requests",
+  "Power BI": "Transport demand forecasting at Jabil",
+  "Power Automate": "HR automation at Jabil",
+  "Mendix": "My internship at Jabil. Certified Rapid Developer",
+  "Docker": "Deploying at my job",
+};

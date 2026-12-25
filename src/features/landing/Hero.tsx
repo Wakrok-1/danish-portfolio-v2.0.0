@@ -7,22 +7,17 @@ import SectionIndex from "./SectionIndex";
 import SketchReveal from "./SketchReveal";
 import { nameStyle } from "./nameStyle";
 
-/** `plain` is the page view: same content, no scene. */
-export default function Hero({ plain = false }: { plain?: boolean }) {
+export default function Hero() {
   return (
     <section
       id="home"
-      className={`relative flex flex-col overflow-hidden bg-bg font-body ${plain ? "" : "min-h-[100svh]"}`}
+      className="relative flex min-h-[100svh] flex-col overflow-hidden bg-bg font-body"
     >
-      {!plain && (
-        <>
-          <BridgeScene />
-          <SketchReveal />
-        </>
-      )}
+      <BridgeScene />
+      <SketchReveal />
 
       <div
-        className={`relative mx-auto grid w-[min(1240px,100%-40px)] flex-1 items-start gap-9 pt-[150px] lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-14 lg:pt-[clamp(112px,17svh,168px)] ${plain ? "pb-16" : "pb-[clamp(120px,20svh,190px)]"}`}
+        className="relative mx-auto grid w-[min(1240px,100%-40px)] flex-1 items-start gap-9 pt-[150px] lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-14 lg:pt-[clamp(112px,17svh,168px)] pb-[clamp(120px,20svh,190px)]"
       >
         <div>
           <p data-reveal className="mb-3.5 font-semibold text-ink">{profile.roles.join(" · ")}</p>
@@ -35,13 +30,13 @@ export default function Hero({ plain = false }: { plain?: boolean }) {
           </p>
           <div data-reveal className="flex flex-wrap gap-3">
             <CvButton label="Download CV" />
-            <Button href={plain ? "/#projects" : "#projects"} variant="outline">View projects</Button>
+            <Button href="#projects" variant="outline">View projects</Button>
           </div>
         </div>
         <FactsCard />
       </div>
 
-      {!plain && <SectionIndex />}
+      <SectionIndex />
     </section>
   );
 }

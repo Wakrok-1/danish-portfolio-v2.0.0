@@ -58,7 +58,6 @@ export const projects: Project[] = [
     status: "live",
   },
   {
-    // GAP: needs a link (or a video) and a screenshot. Ask Danish.
     id: "iqranow",
     name: "Iqra’Now",
     short: "Iqra’Now",
@@ -72,7 +71,9 @@ export const projects: Project[] = [
       "Has its own module for learning to read the Quran",
     ],
     tools: ["Python", "TensorFlow", "librosa", "PWA"],
-    status: "in progress",
+    image: "/projects/iqranow.webp",
+    url: "https://iqranow.vercel.app",
+    status: "live",
   },
   {
     id: "sportaddict",

@@ -2,10 +2,15 @@
 [data-theme="light"] .kb-case { --kb-side: #cfc4ee; --kb-key: #ffffff; --kb-key-side: #cdc2ea; background: #e6dff8; box-shadow: 0 9px 0 var(--kb-side), 0 22px 40px rgba(60, 40, 120, 0.16); }
 
 /* A key is a face with a thick side under it. Pressing moves the face down. */
-.kb-key { min-height: 42px; padding: 0 10px; font-size: 15px; border-radius: 11px; background: var(--kb-key); color: var(--text); font-weight: 600; white-space: nowrap; box-shadow: 0 6px 0 color-mix(in srgb, var(--key, var(--kb-key-side)) 38%, var(--kb-key-side)), inset 0 1.5px 0 rgba(255, 255, 255, 0.14); margin-bottom: 6px; transition: transform 0.09s ease, box-shadow 0.09s ease, background-color 0.2s ease, color 0.2s ease; }
+.kb-key { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 10px; font-size: 15px; border-radius: 11px; background: var(--kb-key); color: var(--text); font-weight: 600; white-space: nowrap; box-shadow: 0 6px 0 color-mix(in srgb, var(--key, var(--kb-key-side)) 38%, var(--kb-key-side)), inset 0 1.5px 0 rgba(255, 255, 255, 0.14); margin-bottom: 6px; transition: transform 0.09s ease, box-shadow 0.09s ease, background-color 0.2s ease, color 0.2s ease; }
 .kb-key[data-lit="true"] { background: var(--key); color: #130b2b; box-shadow: 0 6px 0 color-mix(in srgb, var(--key) 55%, #130b2b), inset 0 1.5px 0 rgba(255, 255, 255, 0.4); }
+.kb-key[data-faded="true"] { opacity: 0.4; }
+.kb-level:hover, .kb-level[aria-pressed="true"] { color: var(--text); }
+.kb-level { transition: background-color 0.2s ease, color 0.2s ease; }
+.kb-level:hover { border-color: var(--text-3); }
+.kb-level[aria-pressed="true"] { background: var(--text); color: var(--bg); }
 .kb-key:active, .kb-key[data-down="true"] { transform: translateY(5px); box-shadow: 0 1px 0 var(--kb-key-side); }
-@media (min-width: 640px) { .kb-key { min-height: 50px; padding: 0 14px; font-size: 16px; } }
+@media (min-width: 640px) { .kb-key { min-height: 44px; padding: 0 12px; font-size: 16px; } }
 .kb-screen { animation: kb-screen 0.25s ease both; }
 @keyframes kb-screen { from { opacity: 0; transform: translateY(6px); } }
 

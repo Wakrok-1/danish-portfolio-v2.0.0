@@ -1,7 +1,14 @@
+export type Level = 1 | 2 | 3;
+export const levels: { level: Level; name: string }[] = [
+  { level: 3, name: "Expert" },
+  { level: 2, name: "Proficient" },
+  { level: 1, name: "Learning" },
+];
+export const levelName = (level: Level) => levels.find((l) => l.level === level)!.name;
+
 export interface Skill {
   name: string;
-  /** Where I used it. Leave it out when there is nothing to show yet. */
-  used?: string;
+  level: Level;
 }
 
 export interface SkillGroup {
@@ -12,8 +19,9 @@ export interface SkillGroup {
 }
 
 /**
- * One group is one row of the keyboard.
- * GAP: skills with no `used` line need one from Danish (a project, a course or a job), or should go.
+ * One group is one row of the keyboard. Where I used each skill is in data/study.ts.
+ * CHECK: PostgreSQL, librosa, Groq LLMs, Whisper, MediaPipe, Power Automate, Mendix and Vue
+ * had no level in the old list. These are a first guess for Danish to confirm.
  */
 export const skillGroups: SkillGroup[] = [
   {
@@ -21,71 +29,89 @@ export const skillGroups: SkillGroup[] = [
     name: "Languages",
     accent: "#a78bfa",
     skills: [
-      { name: "Python", used: "Iqra’Now, and the backend of the HR Feedback System" },
-      { name: "TypeScript", used: "InterviewIQ, the HR Feedback System and this site" },
-      { name: "C#", used: "My job, together with .NET" },
-      { name: "SQL", used: "Transport demand forecasting at Jabil, and the HR Feedback System" },
-      { name: "JavaScript" },
-      { name: "Java" },
-      { name: "C" },
-      { name: "C++" },
+      { name: "Python", level: 3 },
+      { name: "SQL", level: 3 },
+      { name: "TypeScript", level: 2 },
+      { name: "JavaScript", level: 2 },
+      { name: "Java", level: 2 },
+      { name: "C", level: 2 },
+      { name: "C++", level: 2 },
+      { name: "C#", level: 1 },
     ],
   },
   {
-    id: "web",
-    name: "Web",
+    id: "frontend",
+    name: "Frontend",
     accent: "#2f9dff",
     skills: [
-      { name: "React", used: "The HR Feedback System and SportAddict" },
-      { name: "Next.js", used: "InterviewIQ and this site" },
-      { name: "Tailwind CSS", used: "InterviewIQ, the HR Feedback System, SportAddict and this site" },
-      { name: "HTML5", used: "North Sumatra Travel, by hand and without a framework" },
-      { name: "CSS3", used: "North Sumatra Travel, by hand and without a framework" },
-      { name: "Framer Motion", used: "This site" },
+      { name: "HTML5", level: 3 },
+      { name: "CSS3", level: 3 },
+      { name: "React", level: 2 },
+      { name: "Next.js", level: 2 },
+      { name: "Tailwind CSS", level: 2 },
+      { name: "Vue", level: 1 },
+      { name: "Framer Motion", level: 1 },
     ],
   },
   {
     id: "backend",
-    name: "Backend and data storage",
+    name: "Backend",
     accent: "#ff9f1c",
     skills: [
-      { name: "FastAPI", used: "The whole backend of the HR Feedback System" },
-      { name: ".NET", used: "My job, together with C#" },
-      { name: "REST API", used: "The HR Feedback System" },
-      { name: "PostgreSQL", used: "The HR Feedback System and InterviewIQ" },
-      { name: "Supabase", used: "Login and database of InterviewIQ, and the HR Feedback System" },
-      { name: "MySQL", used: "Transport demand forecasting at Jabil" },
-      { name: "Node.js" },
-      { name: "MongoDB" },
+      { name: "FastAPI", level: 2 },
+      { name: "REST API", level: 2 },
+      { name: "Node.js", level: 2 },
+      { name: "Express.js", level: 1 },
+      { name: ".NET", level: 1 },
+    ],
+  },
+  {
+    id: "database",
+    name: "Database",
+    accent: "#17b5bd",
+    skills: [
+      { name: "PostgreSQL", level: 2 },
+      { name: "Supabase", level: 2 },
+      { name: "MySQL", level: 2 },
+      { name: "MongoDB", level: 1 },
     ],
   },
   {
     id: "ai",
-    name: "AI and machine learning",
+    name: "AI and data science",
     accent: "#ff6f91",
     skills: [
-      { name: "TensorFlow", used: "Iqra’Now" },
-      { name: "librosa", used: "Turning recitation audio into data for Iqra’Now" },
-      { name: "PyTorch", used: "A language processing project at university" },
-      { name: "Groq LLMs", used: "Scoring answers in InterviewIQ, sorting cases in the HR Feedback System" },
-      { name: "Whisper", used: "The exact transcripts in InterviewIQ" },
-      { name: "MediaPipe", used: "Eye contact and posture in InterviewIQ" },
-      { name: "Scikit-learn" },
+      { name: "Pandas", level: 3 },
+      { name: "NumPy", level: 3 },
+      { name: "Matplotlib", level: 3 },
+      { name: "Seaborn", level: 3 },
+      { name: "Scikit-learn", level: 3 },
+      { name: "EDA", level: 3 },
+      { name: "TensorFlow", level: 2 },
+      { name: "PyTorch", level: 2 },
+      { name: "librosa", level: 2 },
+      { name: "Groq LLMs", level: 2 },
+      { name: "Whisper", level: 2 },
+      { name: "MediaPipe", level: 2 },
+      { name: "Deep Learning", level: 2 },
+      { name: "Data Cleaning", level: 2 },
+      { name: "Feature Engineering", level: 2 },
+      { name: "HuggingFace", level: 1 },
     ],
   },
   {
     id: "tools",
-    name: "Data and tools",
+    name: "Tools",
     accent: "#1fb97f",
     skills: [
-      { name: "Power BI", used: "Transport demand forecasting at Jabil" },
-      { name: "Power Automate", used: "HR automation at Jabil" },
-      { name: "Mendix", used: "My internship at Jabil. Certified Rapid Developer" },
-      { name: "Docker", used: "Deploying at my job" },
-      { name: "Git", used: "Every project here" },
-      { name: "Pandas" },
-      { name: "NumPy" },
-      { name: "Jupyter" },
+      { name: "VS Code", level: 3 },
+      { name: "Jupyter", level: 3 },
+      { name: "Git", level: 2 },
+      { name: "GitHub", level: 2 },
+      { name: "Power BI", level: 2 },
+      { name: "Power Automate", level: 2 },
+      { name: "Mendix", level: 2 },
+      { name: "Docker", level: 1 },
     ],
   },
 ];

@@ -95,6 +95,15 @@ The stage tries a lower resolution on slow devices and keeps it only if it helps
   - The "Download CV" button shows up here by itself once `cvUrl` is set in `src/data/profile.ts`.
   - The peeking cat moved to `src/components/cat` and is shared with the keyboard.
 
+- **Page view, header, skill levels** (`feature/page-view`, starts from `feature/contact`), after the first review:
+  - Page view is now a document, not a copy of the game: a menu that stays, short rows, and projects as a list with the details next to it. About three screens in total. "Choose a class" is "What I do" there.
+  - The header button says what you get ("Quick read" / "Play it"), and a note points at it once per visit. Light and dark is a lamp with a cord.
+  - Expert, Proficient and Learning are back on the keyboard. Each level can light up its keys. Levels marked CHECK in `src/data/skills.ts` need a look from Danish.
+  - `/study` shows where each skill was used. The live site answers 404, it only opens on localhost and on Vercel preview links.
+  - The public CV is a copy without the References part, because it has the private contact of someone else.
+
 ### Next
 
-All sections are built and wait for review. After that: the Reflec health check (other repo).
+1. Project stories: scroll through the pain, the idea and the solution of the project you equipped.
+2. Experience, second version: cartoon Danish with a tuxedo cat on a leash, uniforms, IIUM mosque and Jabil Plant 1, with an opening inspired by silhouette title sequences. Waits for photos.
+3. The Reflec health check (other repo).
