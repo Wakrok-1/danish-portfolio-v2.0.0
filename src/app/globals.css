@@ -18,7 +18,7 @@
   --accent-bright: #c4b5fd;
   --accent-rgb:    167, 139, 250;
   --on-accent:     #130b2b;
-  --header:        rgba(10,7,21,0.88);
+  --header:        rgba(10,7,21,0.96);
 
   /* Landing scene: Penang Bridge at night */
   --sky-1: #0a0717;  --sky-2: #241650;  --sky-3: #6b4bb8;
@@ -43,7 +43,7 @@
   --accent-bright: #4726ad;
   --accent-rgb:    91, 53, 208;
   --on-accent:     #ffffff;
-  --header:        rgba(246,243,255,0.9);
+  --header:        rgba(246,243,255,0.97);
 
   /* The same scene in the morning */
   --sky-1: #d5caff;  --sky-2: #e9e0ff;  --sky-3: #ffe9dc;

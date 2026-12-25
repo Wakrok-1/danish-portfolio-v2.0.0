@@ -12,7 +12,7 @@ export default function Header({ view }: { view: "game" | "page" }) {
   return (
     <header
       id="site-header"
-      className="intro-hide fixed inset-x-0 top-0 z-50 border-b border-line bg-[var(--header)] backdrop-blur-md"
+      className="intro-hide fixed inset-x-0 top-0 z-50 border-b border-line bg-[var(--header)]"
     >
       <div className="mx-auto flex min-h-[64px] w-[min(1240px,100%-40px)] flex-wrap items-center py-1.5 lg:flex-nowrap lg:gap-1.5">
         <a href="#home" className="mr-auto whitespace-nowrap font-heading text-lg font-bold text-ink">

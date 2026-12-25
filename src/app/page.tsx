@@ -4,7 +4,7 @@ import MusicPlayer from "@/components/layout/MusicPlayer";
 import { CursorCat, ProjectWheel } from "@/components/lazy";
 import MarqueeBar from "@/components/MarqueeBar";
 import TechStack from "@/components/TechStack";
-import WhatIDo from "@/components/WhatIDo";
+import ClassSelect from "@/features/classes/ClassSelect";
 import Hero from "@/features/landing/Hero";
 import Intro from "@/features/landing/Intro";
 
@@ -26,7 +26,7 @@ export default function HomePage() {
         <MarqueeBar />
 
         {/* ── What I Do ── */}
-        <WhatIDo />
+        <ClassSelect />
 
         {/* ── Marquee separator (reverse) ── */}
         <MarqueeBar direction="right" speed={40} />

@@ -1,0 +1,68 @@
+# Revamp notes
+
+What was decided, so the work can continue from any tool.
+
+## Workflow
+
+- One section at a time: requirements → preview → feedback → build → next section.
+- Branches: `feature/*` → pull request → `develop` → `main`. Never commit to `main` directly.
+- The only commit author is Wakrok-1. No co-author lines.
+- Pull requests are opened, edited and merged by Wakrok-1 on GitHub. Tools only push the branch and hand over the title and description as text.
+- Small files with one job each. Text lives in `src/data`, never inside components.
+
+## Style
+
+- A game feeling: start menu (landing), choose a class (What I do), weapon wheel (Projects).
+- Shared effect: things start as a **line sketch** and turn to colour with an **azure edge**.
+- Dark is the default, light must look just as finished. Colours come from the tokens in `globals.css`.
+- All characters are original designs. No existing characters, logos or costumes.
+- Must work with reduced motion, with no WebGL, on phones and in page view (`/page`).
+
+## Sections
+
+| Section    | Status                                                             |
+| ---------- | ------------------------------------------------------------------ |
+| Landing    | Done                                                               |
+| What I do  | Done, see below                                                    |
+| Projects   | Next: one GTA-style wheel, one slice per project                   |
+| Experience | New. Keep company work general, no internal data                   |
+| Tech stack | Review the skill levels                                            |
+| Contact    | New                                                                |
+
+The CV PDF is still missing: put it in `public/` and set `cvUrl` in `src/data/profile.ts`.
+
+## The four cats
+
+Folder: `src/features/classes/three/cats`. One file per cat, `baseCat.ts` is the shared body.
+
+| Class      | File          | Breed                      | Gear and entrance                                                                 | Status |
+| ---------- | ------------- | -------------------------- | --------------------------------------------------------------------------------- | ------ |
+| Full Stack | `builder.ts`  | Maine Coon, brown tabby    | Work suit made from his stack clicks on part by part: database boots, `< >` vest, server backpack, gloves, wrench, hard hat last               | Done   |
+| AI         | `voice.ts`    | Orange Bengal, spotted     | Surfs in on a sound wave, backflip, lands beside his robot friend who cheers       | Done   |
+| ML         | `wizard.ts`   | Siamese, cream, blue eyes  | Floats up, the network's balls fly into a glowing magic paw on his staff, it bursts and throws the network out again | Done   |
+| Data       | `explorer.ts` | Persian, blue and white    | His map falls on the table and rolls open, a light travels the road and every city grows a chart bar | Done   |
+
+### How to change a cat
+
+- **Units:** feet at y = 0, a cat is about 2.2 tall, +x is right on screen, +z is towards the viewer.
+- **Colours:** edit the `Coat` at the top of the cat's file.
+- **Add a part:** `kit.add(parent, shape, color, { position, rotation, scale })`. Shapes are in `shapes.ts`.
+- **Fur:** use `tuft()`, a few chunky tufts, not many thin hairs.
+- **Clothes must fit, not cut through the body.** Every cat has a `cat.skin`: `skin.wrap(from, to, gap, opening)` for
+  anything around the body, `skin.at(height, angle, gap)` for a point on the fur. `cat.shoulders`, `cat.elbows` and
+  `cat.feet` give the joints. Hats sit between the ears, so move the ears with `earPose`.
+- **Body size:** `girth` in `createBaseCat`. 1 is normal, the Maine Coon is 1.38. Clothes follow it by themselves.
+- **Gear waits for the paint.** Start any entrance at `PAINTED_AT` (`timing.ts`), never earlier.
+- **Animate:** put the parts in a `group()` and move that group in `tick(time, since)`. `since` is the
+  seconds since the cat was picked, and `Infinity` while it waits as a sketch.
+- **Move a single part directly:** give it `live: true`, otherwise it is merged with its neighbours for speed.
+- **Suit-up timing:** in `builder.ts`, the number after the parent in `part(cat.body, 0.55, ...)` is how long after `PAINTED_AT` it starts to land.
+
+### Speed
+
+Open `/?fps#whatido` to see frames per second, draw calls and which graphics card the browser uses.
+The stage tries a lower resolution on slow devices and keeps it only if it helps.
+
+- Colours are stored in the shapes, so a whole cat needs only a few materials. Do not add materials by hand, use `kit.add`.
+- Waiting cats are pictures (`sketchPictures.ts`), refreshed in turns. Only the front cat is drawn on every frame.
+- Test on an Intel graphics card, not only on a gaming one. Many visitors have one.

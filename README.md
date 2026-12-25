@@ -24,6 +24,8 @@ src/
 ├── components/ui/       small reusable parts: Button, CvButton, Icon, ThemeToggle
 ├── components/layout/   Header, MusicPlayer
 ├── components/          older sections, moved into features/ as each one is revamped
+├── features/classes/    What I do: ClassSelect, ClassInfo, ClassTabs, CatStage, ClassList
+│   └── three/           3D stage, material, shapes and one file per cat
 └── features/landing/    LoadingScreen, Intro, Hero, FactsCard, BridgeScene,
                          SketchReveal, SectionIndex
 ```

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Header from "@/components/layout/Header";
+import ClassList from "@/features/classes/ClassList";
 import Hero from "@/features/landing/Hero";
 
 export const metadata: Metadata = { title: "Danish Raimi | Page view" };
@@ -11,6 +12,7 @@ export default function PageView() {
       <Header view="page" />
       <main>
         <Hero plain />
+        <ClassList />
       </main>
     </>
   );
