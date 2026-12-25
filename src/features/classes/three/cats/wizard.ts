@@ -70,6 +70,29 @@ function createStaff(kit: Kit, parent: THREE.Object3D) {
   return { staff, crystal };
 }
 
+/** What the crystal turns into: a big soft paw of light, inside a gold ring */
+function createMagicPaw(kit: Kit, parent: THREE.Object3D) {
+  const paw = group(parent);
+  const LIGHT = "#8be6ff", SOFT = "#e6faff";
+  // the pad: three soft balls that melt into one shape
+  for (const [x, y, size] of [[-0.11, -0.12, 0.135], [0.11, -0.12, 0.135], [0, -0.04, 0.165]]) {
+    kit.add(paw, ball(1, 24), LIGHT, { position: [x, y, 0], scale: [size, size * 0.9, 0.09], glow: 0.55, gloss: 0.5 });
+  }
+  kit.add(paw, ball(1, 20), SOFT, { position: [0, -0.08, 0.055], scale: [0.13, 0.085, 0.05], line: 0, glow: 1 });
+  // four toes
+  for (const [x, y, turn] of [[-0.255, 0.075, 0.45], [-0.095, 0.2, 0.15], [0.095, 0.2, -0.15], [0.255, 0.075, -0.45]]) {
+    kit.add(paw, ball(1, 20), LIGHT, { position: [x, y, 0], rotation: [0, 0, turn], scale: [0.075, 0.105, 0.07], glow: 0.55, gloss: 0.5 });
+    kit.add(paw, ball(1, 14), SOFT, { position: [x, y + 0.01, 0.045], rotation: [0, 0, turn], scale: [0.038, 0.058, 0.035], line: 0, glow: 1 });
+  }
+  const halo = group(paw, [0, 0.02, -0.08]);
+  kit.add(halo, ring(0.42, 0.014), GOLD, { line: 1.4, glow: 0.8 });
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2;
+    kit.add(halo, starShape(0.05), "#ffe39a", { position: [Math.cos(a) * 0.42, Math.sin(a) * 0.42, 0], glow: 0.8, line: 1.4 });
+  }
+  return { paw, halo };
+}
+
 /** The spell book is his training data. One page keeps turning. */
 function createBook(kit: Kit, parent: THREE.Object3D) {
   const book = group(parent, [-1.16, 1.27, 0.42], [0.75, 0.35, 0.05]);
@@ -101,11 +124,19 @@ function createNetwork(kit: Kit, parent: THREE.Object3D) {
   const places = LAYERS.map(({ x, heights }, i) =>
     heights.map((y, j): Vec3 => [x + (j % 2 ? 0.1 : -0.1) * (i % 2 ? 1 : -1), y, (j % 2 ? 0.16 : -0.16) + (i === 0 || i === 3 ? 0.25 : 0)]),
   );
-  for (let i = 0; i < places.length - 1; i++) {
-    for (const from of places[i]) for (const to of places[i + 1]) stick(kit, network, from, to, 0.011, "#e9dfff", { line: 0, glow: 1 });
-  }
+  // one group of lines between each pair of layers, so they can shoot out one after another
+  const lines = [0, 1, 2].map((i) => {
+    const gap = group(network, [LAYERS[i].x, 0, 0]);
+    const local = ([x, y, z]: Vec3): Vec3 => [x - LAYERS[i].x, y, z];
+    for (const from of places[i]) for (const to of places[i + 1]) stick(kit, gap, local(from), local(to), 0.011, "#e9dfff", { line: 0, glow: 1 });
+    return gap;
+  });
   const nodes = places.flatMap((layer, i) =>
-    layer.map((position) => ({ layer: i, mesh: kit.add(network, ball(0.105, 20), LAYERS[i].color, { position, glow: 0.45, gloss: 0.5, live: true }) })),
+    layer.map((position) => ({
+      layer: i,
+      home: new THREE.Vector3(...position),
+      mesh: kit.add(network, ball(0.105, 20), LAYERS[i].color, { position, glow: 0.45, gloss: 0.5, live: true }),
+    })),
   );
   // the light: small sparks that all run from the first layer to the last
   const sparks = Array.from({ length: 6 }, (_, i) => ({
@@ -113,27 +144,32 @@ function createNetwork(kit: Kit, parent: THREE.Object3D) {
     mesh: kit.add(network, ball(0.05, 12), "#fff3b0", { line: 1.4, glow: 1, live: true }),
   }));
 
-  const light = (time: number) => {
+  /** resting: false during the spell, when there are no lines for the light to run along */
+  const light = (time: number, resting: boolean) => {
     const wave = ((time * SPEED) % 1) / CROSSING; // 0 to 1: crossing the layers
     const at = wave * (LAYERS.length - 1);
     const step = Math.min(LAYERS.length - 2, Math.floor(at));
     for (const { path, mesh } of sparks) {
-      mesh.visible = wave < 1;
+      mesh.visible = resting && wave < 1;
       if (wave < 1) mesh.position.lerpVectors(path[step], path[step + 1], at - step);
     }
     for (const { layer, mesh } of nodes) {
-      mesh.scale.setScalar(1 + Math.max(0, 1 - Math.abs(at - layer) * 2.4) * 0.5); // swells when the light arrives
+      mesh.scale.setScalar(1 + (resting ? Math.max(0, 1 - Math.abs(at - layer) * 2.4) * 0.5 : 0)); // swells when the light arrives
     }
   };
-  return { network, light };
+  return { network, lines, nodes, light };
 }
 
 /* ---------- the spell, in seconds after he is painted ---------- */
-const PULL = 0.45; // the network is pulled into the crystal
-const HOLD = 0.2;
-const CAST = 0.85; // and bursts out again, spinning
-const FLOATS_UNTIL = 2.15;
+const LINES_OFF = 0.12; // each group of lines takes this long to pull back
+const FIRST_BALL = 0.28; // then the balls leave, one after another
+const BETWEEN = 0.045;
+const FLY_IN = 0.42;
+const BURST = 1.62; // the paw is full, and lets go
+const FLY_OUT = 0.6;
+const FLOATS_UNTIL = 2.35;
 const DOWN = 0.5;
+const DONE = BURST + FLY_OUT + 0.45; // the network works again
 
 const clamp = (n: number) => Math.min(1, Math.max(0, n));
 const smooth = (t: number) => t * t * (3 - 2 * t);
@@ -144,11 +180,13 @@ export const createWizard: CatBuilder = (kit) => {
   addSiameseFace(kit, cat);
   const cape = addClothes(kit, cat);
   const { staff, crystal } = createStaff(kit, cat.body);
+  const { paw, halo } = createMagicPaw(kit, cat.root);
   const { book, page } = createBook(kit, cat.root);
-  const { network, light } = createNetwork(kit, cat.root);
+  const { network, lines, nodes, light } = createNetwork(kit, cat.root);
 
-  const behind = new THREE.Vector3(0, 1.55, -1.05);
-  const inCrystal = new THREE.Vector3();
+  const tip = new THREE.Vector3(); // where the paw is
+  const tipInside = new THREE.Vector3(); // the same place, seen from inside the network
+  const UP = new THREE.Vector3(0, 1, 0);
 
   // magic stars that circle him while he casts, kept below his face
   const stars = Array.from({ length: 7 }, (_, i) => kit.add(cat.root, starShape(0.075), i % 2 ? "#ffe39a" : "#7fe3ff", { glow: 0.8, line: 1.6, live: true }));
@@ -161,29 +199,70 @@ export const createWizard: CatBuilder = (kit) => {
       const landed = clamp((t - FLOATS_UNTIL - DOWN) / 0.35);
 
       // he floats, and the cape spreads
-      cat.body.position.set(0, lift * (0.34 + Math.sin(time * 3) * 0.04), 0);
+      cat.body.position.set(0, lift * (0.24 + Math.sin(time * 3) * 0.04), 0);
       cat.body.rotation.set(-lift * 0.08, 0, Math.sin(time * 2) * 0.03 * lift);
       const squash = landed > 0 && landed < 1 ? Math.sin(landed * Math.PI) * 0.05 : 0;
       cat.body.scale.set(1 + squash * 0.5, 1 - squash, 1 + squash * 0.5);
       cape.scale.set(1 + lift * (0.14 + Math.sin(time * 9) * 0.02), 1, 1 + lift * 0.3);
 
       // the staff goes up for the spell
-      const raise = t < 0 ? 0 : smooth(clamp(t / 0.35)) * (1 - smooth(clamp((t - 1.6) / 0.5)));
-      staff.position.set(0.66, raise * 0.22, 0.38);
+      const raise = t < 0 ? 0 : smooth(clamp(t / 0.35)) * (1 - smooth(clamp((t - BURST - 0.3) / 0.5)));
+      staff.position.set(0.66, raise * 0.1, 0.38);
       staff.rotation.z = -0.16;
-      crystal.rotation.y = time * 1.4 + raise * 6;
-      crystal.scale.setScalar(1 + Math.sin(time * 2.6) * 0.06 + raise * 0.45);
 
-      // the network: into the crystal, then out again
-      const pulled = t < 0 ? 0 : smooth(clamp(t / PULL));
-      const cast = clamp((t - PULL - HOLD) / CAST);
-      const open = cast > 0 ? easeOutBack(cast) : 1 - pulled;
-      inCrystal.set(0.97, 1.9 + cat.body.position.y + raise * 0.22, 0.38);
-      network.position.lerpVectors(inCrystal, behind, open);
-      network.position.y += Math.sin(time * 1.2) * 0.04 * clamp(open);
-      network.scale.setScalar(Math.max(0.02, open));
-      network.rotation.y = Math.sin(time * 0.55) * 0.3 + (1 - open) * Math.PI * 2;
-      light(time);
+      // the crystal makes room for the paw, and comes back when the paw is gone
+      const away = t < 0 ? 0 : smooth(clamp((t - 0.2) / 0.25)) * (1 - easeOutBack(clamp((t - BURST - 0.35) / 0.4)));
+      crystal.rotation.y = time * 1.4 + raise * 6;
+      crystal.scale.setScalar(Math.max(0.001, (1 + Math.sin(time * 2.6) * 0.06) * (1 - away)));
+
+      network.position.set(0, 1.55 + Math.sin(time * 1.2) * 0.04, -1.05);
+      network.rotation.y = Math.sin(time * 0.55) * 0.3;
+      light(time, t < 0 || t > DONE);
+
+      tip.set(1.02, 2.12 + staff.position.y + cat.body.position.y, 0.4);
+      tipInside.copy(tip).sub(network.position).applyAxisAngle(UP, -network.rotation.y);
+
+      // lines pull back from right to left, and shoot out from left to right after the burst
+      lines.forEach((gap, i) => {
+        const off = clamp((t - (2 - i) * 0.07) / LINES_OFF);
+        const on = clamp((t - BURST - 0.42 - i * 0.12) / 0.22);
+        const length = t < 0 ? 1 : on > 0 ? smooth(on) : 1 - off;
+        gap.visible = length > 0.01;
+        gap.scale.x = Math.max(0.01, length);
+      });
+
+      // balls fly into the paw one by one, then all burst back to their places
+      let caught = 0; // how many the paw has, a ball that is nearly there counts in part
+      nodes.forEach(({ home, layer, mesh }, i) => {
+        if (t < 0 || t > DONE) {
+          mesh.position.copy(home);
+          mesh.visible = true;
+          return;
+        }
+        // the nearest balls, on the right, go first
+        const go = clamp((t - FIRST_BALL - (nodes.length - 1 - i) * BETWEEN) / FLY_IN);
+        const back = clamp((t - BURST - layer * 0.05) / FLY_OUT);
+        const out = back > 0 ? 1 - easeOutBack(back) : go * go * (1.6 - 0.6 * go);
+        caught += clamp((go - 0.8) / 0.2);
+        mesh.position.lerpVectors(home, tipInside, out);
+        const arc = Math.sin(clamp(out) * Math.PI) * (back > 0 ? 0.15 : 0.4); // over his shoulder, not through him
+        mesh.position.y += arc;
+        const near = clamp((out - 0.72) / 0.28); // melts into the paw instead of piling up
+        mesh.scale.setScalar(Math.max(0.001, 1 - near));
+        mesh.visible = near < 1;
+      });
+
+      // the paw grows with every ball, takes a breath, and bursts
+      const full = caught / nodes.length;
+      const breath = clamp((t - (BURST - 0.42)) / 0.42);
+      const burst = clamp((t - BURST) / 0.2);
+      const pop = Math.sin((caught % 1) * Math.PI) * 0.07;
+      const size = t < 0 || burst >= 1 ? 0 : (0.25 + 0.75 * full) * (1 + pop + Math.sin(breath * Math.PI * 0.5) * 0.2 - Math.sin(breath * Math.PI) * 0.22) * (1 + burst * 0.7) * (full > 0 ? 1 : 0);
+      paw.visible = size > 0.01;
+      paw.position.copy(tip);
+      paw.rotation.set(0, Math.sin(time * 3) * 0.12, -0.1 + Math.sin(time * 5) * 0.05);
+      paw.scale.setScalar(Math.max(0.01, size * 0.84 * (1 - Math.max(0, burst - 0.55) / 0.45)));
+      halo.rotation.z = time * 1.8;
 
       stars.forEach((star, i) => {
         const a = time * 2.6 + (i / stars.length) * Math.PI * 2;
