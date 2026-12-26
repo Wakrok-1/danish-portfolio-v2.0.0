@@ -99,7 +99,7 @@ The stage tries a lower resolution on slow devices and keeps it only if it helps
   - Page view is now a document, not a copy of the game: a menu that stays, short rows, and projects as a list with the details next to it. About three screens in total. "Choose a class" is "What I do" there.
   - The header button says what you get ("Quick read" / "Play it"), and a note points at it once per visit. Light and dark is a lamp with a cord.
   - Expert, Proficient and Learning are back on the keyboard. Each level can light up its keys. Levels marked CHECK in `src/data/skills.ts` need a look from Danish.
-  - Study notes (where each skill was used) are not in this repo any more. Danish has them in a private doc. Do not add them back.
+  - Study notes (where each skill was used) are not in this repo any more, because it is public. See Study page below.
   - The public CV is a copy without the References part, because it has the private contact of someone else.
 
 - **Project stories** (`feature/project-stories`, starts from `feature/page-view`): under the wheel, scrolling follows a line over a map, from the pain to the result of the equipped project.
@@ -114,6 +114,12 @@ The stage tries a lower resolution on slow devices and keeps it only if it helps
   - Clothes are in `outfits.tsx`: loreng with three cadet lines (IIUM), No. 1 dress of a Second Lieutenant (Jabil), IIUM robe with KICT hood (Lingkail), suit (next). Uniforms follow his own photos.
   - New clothes: add a name to `Outfit`, colours to `cloth`, a drawing to `torsos`, then use it in `scenes` in `Duo.tsx`.
   - Places follow real photos: the Sultan Haji Ahmad Shah Mosque in Gombak and Jabil Plant 1. The sign says P1, no company logo.
+
+- **Study page** (`feature/study-login`, starts from `feature/experience-story`): `/study` opens only for Danish, after a Google login (next-auth 4).
+  - The server checks the email on every visit. Another account sees "Unauthorised". The notes are never sent to the browser before that check.
+  - Needs five environment variables: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `NEXTAUTH_SECRET`, `STUDY_EMAIL`, `STUDY_NOTES`. If a login variable is missing, `/study` is a 404.
+  - `STUDY_NOTES` is JSON: `{ "skills": { "Python": "..." }, "questions": [{ "q": "...", "a": "..." }] }`. Never put the notes in this repo.
+  - Google must know the callback address: `https://<site>/api/auth/callback/google`.
 
 ### Next
 
