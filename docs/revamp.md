@@ -117,4 +117,4 @@ The stage tries a lower resolution on slow devices and keeps it only if it helps
 
 ### Next
 
-1. The Reflec health check (other repo).
+1. The Reflec health check is done, on `feature/health-check` in that repo (see its `docs/health-check.md`).
