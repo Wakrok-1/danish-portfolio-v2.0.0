@@ -19,7 +19,7 @@ export interface SkillGroup {
 }
 
 /**
- * One group is one row of the keyboard. Where I used each skill is in data/study.ts.
+ * One group is one row of the keyboard. The levels are the ones from the first version of this site.
  * CHECK: PostgreSQL, librosa, Groq LLMs, Whisper, MediaPipe, Power Automate, Mendix and Vue
  * had no level in the old list. These are a first guess for Danish to confirm.
  */

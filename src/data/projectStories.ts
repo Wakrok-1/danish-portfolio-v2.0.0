@@ -118,11 +118,11 @@ export const projectStories: Record<string, StoryStep[]> = {
     {
       label: "How it works",
       title: "From a voice to an answer",
-      text: "A model cannot read sound directly. First the audio becomes numbers that describe it, then the model compares.",
+      text: "I built the model with TensorFlow and PyTorch. It cannot read sound directly, so the audio first becomes numbers. The Web Speech API does the speaking and the transcribing.",
       demo: {
         kind: "flow",
         steps: [
-          { name: "Voice", does: "is recorded in the browser" },
+          { name: "Web Speech API", does: "speaks and transcribes" },
           { name: "librosa", does: "turns sound into features" },
           { name: "Model", does: "checks the recitation" },
           { name: "Feedback", does: "says what to improve" },

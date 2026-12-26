@@ -99,7 +99,7 @@ The stage tries a lower resolution on slow devices and keeps it only if it helps
   - Page view is now a document, not a copy of the game: a menu that stays, short rows, and projects as a list with the details next to it. About three screens in total. "Choose a class" is "What I do" there.
   - The header button says what you get ("Quick read" / "Play it"), and a note points at it once per visit. Light and dark is a lamp with a cord.
   - Expert, Proficient and Learning are back on the keyboard. Each level can light up its keys. Levels marked CHECK in `src/data/skills.ts` need a look from Danish.
-  - `/study` shows where each skill was used. The live site answers 404, it only opens on localhost and on Vercel preview links.
+  - Study notes (where each skill was used) are not in this repo any more. Danish has them in a private doc. Do not add them back.
   - The public CV is a copy without the References part, because it has the private contact of someone else.
 
 - **Project stories** (`feature/project-stories`, starts from `feature/page-view`): under the wheel, scrolling follows a line over a map, from the pain to the result of the equipped project.
