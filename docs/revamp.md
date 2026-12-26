@@ -111,11 +111,10 @@ The stage tries a lower resolution on slow devices and keeps it only if it helps
   - Opening: only shadows in front of a low sun, and his clothes change like the years. It is position 0 of the walk, so the first stop is position 1.
   - `src/features/experience/duo`: `Danish.tsx` (one body, one drawing per outfit), `Tuxedo.tsx` (walking cat and shoulder cat), `Duo.tsx` (which outfit and which act at every stop), `duo.css` (all movement).
   - Acts: calm walk (IIUM, next), the cat pulls him along (Jabil), a jump in the IIUM robe with the cat on his shoulder (Lingkail).
-  - A new uniform: add a name to `Outfit`, its colours to `cloth`, its drawing to `Torso`, then use it in `scenes`.
+  - Clothes are in `outfits.tsx`: loreng with three cadet lines (IIUM), No. 1 dress of a Second Lieutenant (Jabil), IIUM robe with KICT hood (Lingkail), suit (next). Uniforms follow his own photos.
+  - New clothes: add a name to `Outfit`, colours to `cloth`, a drawing to `torsos`, then use it in `scenes` in `Duo.tsx`.
   - Places follow real photos: the Sultan Haji Ahmad Shah Mosque in Gombak and Jabil Plant 1. The sign says P1, no company logo.
-  - Until the uniforms are drawn he wears a shirt (IIUM) and a suit (Jabil). Marked GAP in `Duo.tsx`.
 
 ### Next
 
-1. Two uniforms in Experience, when the photos are here: loreng TUDM with three cadet lines (IIUM) and No. 1 dress with the Lt M badge (Jabil).
-2. The Reflec health check (other repo).
+1. The Reflec health check (other repo).

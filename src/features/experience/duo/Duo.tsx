@@ -1,5 +1,6 @@
 import type { PlaceId } from "../places";
-import Danish, { type Outfit } from "./Danish";
+import Danish from "./Danish";
+import { LorengPattern, type Outfit } from "./outfits";
 import { ShoulderCat, WalkingCat } from "./Tuxedo";
 import "./duo.css";
 
@@ -8,13 +9,13 @@ type Act = "walk" | "drag" | "jump";
 
 /** One outfit and one act per stop */
 const scenes: Record<PlaceId, { outfit: Outfit; act: Act }> = {
-  campus: { outfit: "shirt", act: "walk" }, // GAP: cadet loreng with three lines, waits for a photo
-  factory: { outfit: "suit", act: "drag" }, // GAP: No. 1 dress with the Lt M badge, waits for a photo
+  campus: { outfit: "cadet", act: "walk" },
+  factory: { outfit: "officer", act: "drag" },
   office: { outfit: "robe", act: "jump" },
   signpost: { outfit: "suit", act: "walk" },
 };
 
-const looks: Outfit[] = ["shirt", "suit", "robe"];
+const looks: Outfit[] = ["cadet", "officer", "robe"];
 
 interface DuoProps {
   /** Null during the opening: only our shadows, and my clothes keep changing */
@@ -25,10 +26,11 @@ interface DuoProps {
 
 /** Me and my cat. We stay on the screen while the world moves. */
 export default function Duo({ at, moving, back }: DuoProps) {
-  const { outfit, act } = at ? scenes[at] : { outfit: "shirt" as Outfit, act: "walk" as Act };
+  const { outfit, act } = at ? scenes[at] : { outfit: "cadet" as Outfit, act: "walk" as Act };
   return (
     <div className="duo" data-act={act} data-moving={moving} data-back={back} data-shadow={!at}>
       <svg viewBox="0 0 340 300" overflow="visible" aria-hidden="true" className="block w-full">
+        <defs><LorengPattern /></defs>
         <g className="duo-dust" fill="none" stroke="var(--text-3)" strokeWidth="5" strokeLinecap="round">
           <path d="M22 288 h-20 M30 274 h-14" />
           <path d="M14 262 h-22" />
