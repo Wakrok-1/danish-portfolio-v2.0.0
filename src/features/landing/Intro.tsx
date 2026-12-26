@@ -63,7 +63,7 @@ export default function Intro() {
           Skip
         </button>
       </div>
-      <div id="intro-frame" className="pointer-events-none fixed z-[80] border border-white/60 opacity-0" />
+      <div id="intro-frame" className="pointer-events-none fixed left-0 top-0 z-[80] border border-white/60 opacity-0" />
       <div id="intro-title" aria-hidden="true" className={`pointer-events-none fixed left-0 top-0 z-[81] origin-top-left text-white opacity-0 ${nameStyle}`}>
         {[profile.firstName, profile.lastName].map((word, row) => (
           <span key={word} className={`block overflow-hidden pr-[.06em] ${row ? "text-accent" : ""}`}>

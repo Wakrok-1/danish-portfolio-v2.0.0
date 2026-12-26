@@ -37,6 +37,9 @@ const clamp = (n: number, low = 0, high = 1) => Math.min(high, Math.max(low, n))
 /** Lets the browser draw and scroll in between two heavy steps */
 const breathe = () => new Promise<void>((done) => setTimeout(done, 0));
 
+/** 120 and 144 Hz screens get every second picture. Nobody sees it, and the graphics card has half the work. */
+const FASTEST = 10; // milliseconds
+
 /** Frames between two new sketch pictures. Each waiting cat gets its turn. */
 const SKETCH_EVERY = 6;
 
@@ -227,6 +230,7 @@ export async function createStage(canvas: HTMLCanvasElement, first: number, onPi
 
   function frame(now: number) {
     request = 0;
+    if (now - last < FASTEST && now > last && !drag) return wake();
     const dt = clamp((now - last) / 1000, 0, 0.05);
     if (!calm) keepPace(now - last);
     last = now;

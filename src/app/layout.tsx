@@ -17,7 +17,8 @@ const dmSans = DM_Sans({
 
 const spaceMono = Space_Mono({
   subsets: ["latin"],
-  weight: ["400", "700"],
+  weight: "400",
+  preload: false, // only the small running text far below uses it
   variable: "--font-mono",
 });
 
