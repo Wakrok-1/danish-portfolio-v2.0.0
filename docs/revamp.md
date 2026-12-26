@@ -115,6 +115,13 @@ The stage tries a lower resolution on slow devices and keeps it only if it helps
   - New clothes: add a name to `Outfit`, colours to `cloth`, a drawing to `torsos`, then use it in `scenes` in `Duo.tsx`.
   - Places follow real photos: the Sultan Haji Ahmad Shah Mosque in Gombak and Jabil Plant 1. The sign says P1, no company logo.
 
+- **Lighter** (`feature/lighter`, starts from `main`): the same look with less work for the browser.
+  - `framer-motion`, `react-fast-marquee` and `lucide-react` are gone. The skills bar and the leaves are only CSS now, the cursor cat is CSS plus a small spring (`src/components/cursorCat`).
+  - Things that move forever get `content-visibility: auto`, so they stop while they are off screen. Do the same for new ones.
+  - 120 and 144 Hz screens draw every second 3D picture (`FASTEST` in `stage.ts`). While someone turns a cat it runs at full speed.
+  - The intro frame moves with `transform`. Moving it with left and top counted as a page that jumps.
+  - Measured on a local build: game view 530 KB to 492 KB, quick read 337 KB to 302 KB, layout shift 0.16 to 0.004, processor work at the tech stack 29% to 11%.
+
 ### Next
 
 1. The Reflec health check is done, on `feature/health-check` in that repo (see its `docs/health-check.md`).

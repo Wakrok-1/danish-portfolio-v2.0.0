@@ -6,6 +6,8 @@
 .story-hills { position: absolute; bottom: var(--road); left: 0; height: 22svh; width: 260vw; color: var(--surface-2); background: currentColor; opacity: 0.75; transition: opacity 0.5s ease; clip-path: polygon(0 60%, 4% 38%, 8% 52%, 13% 18%, 18% 48%, 23% 30%, 29% 62%, 34% 40%, 40% 12%, 46% 50%, 52% 34%, 58% 58%, 64% 22%, 70% 48%, 76% 36%, 82% 60%, 88% 26%, 94% 50%, 100% 40%, 100% 100%, 0 100%); transform: translate3d(calc(var(--pos) * -26vw), 0, 0); }
 .story-track { position: absolute; bottom: var(--road); left: 0; will-change: transform; transform: translate3d(calc(var(--pos) * var(--gap) * -1), 0, 0); }
 .story-place { position: absolute; bottom: -2px; left: calc(var(--here) + var(--i) * var(--gap)); height: var(--tall); aspect-ratio: 360 / 260; transform: translateX(-50%); }
+/* Out of sight: the smoke and the flags can rest */
+.story-place[data-far="true"] .art .art-live path { animation: none !important; }
 .story-trees { height: calc(var(--tall) * 0.76); }
 .story-bridge { position: absolute; bottom: -2px; left: calc(var(--here) + var(--gap) * 0.5); height: calc(var(--tall) * 0.8); aspect-ratio: 640 / 260; transform: translateX(-50%); }
 .story-place .art, .story-bridge .art { --art-live: var(--text-2); }

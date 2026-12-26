@@ -15,7 +15,7 @@ export function useWalk(section: RefObject<HTMLElement | null>, count: number, o
   const [at, setAt] = useState(0);
   const [between, setBetween] = useState(false); // far from any stop
   const [walk, setWalk] = useState<{ moving: boolean; back: boolean }>({ moving: false, back: false });
-  const last = useRef(0);
+  const last = useRef(-1);
 
   useEffect(() => {
     const el = section.current;
@@ -34,12 +34,14 @@ export function useWalk(section: RefObject<HTMLElement | null>, count: number, o
       const stop = Math.min(count - 2, Math.floor(raw));
       const part = Math.min(1, Math.max(0, (raw - stop - 0.2) / 0.6));
       const position = stop + part * part * (3 - 2 * part);
+      const outside = box.top > window.innerHeight || box.bottom < 0;
+      if (outside && position === last.current) return; // somewhere else on the page, nothing to do
       el.style.setProperty("--walk", position.toFixed(4));
       move.current?.(position);
       setAt(Math.round(position));
       setBetween(Math.abs(position - Math.round(position)) > 0.14);
 
-      const step = position - last.current;
+      const step = last.current < 0 ? 0 : position - last.current;
       last.current = position;
       if (Math.abs(step) < 0.0004) return;
       setWalk((now) => (now.moving && now.back === step < 0 ? now : { moving: true, back: step < 0 }));

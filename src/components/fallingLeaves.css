@@ -1,0 +1,9 @@
+/* Three simple movements on top of each other: fall, sway and turn. The graphics card does all of it.
+   content-visibility stops them completely while the section is off screen. */
+.leaves { content-visibility: auto; }
+.leaf { position: absolute; inset-block: 0; left: var(--x); width: 0; opacity: var(--fade); transform: translateY(var(--rest)); animation: leaf-fall var(--fall) linear var(--start) infinite; }
+.leaf > i { display: block; width: 0; animation: leaf-sway var(--sway) ease-in-out var(--start) infinite alternate; }
+.leaf svg { display: block; overflow: visible; margin: calc(var(--size) / -2); width: var(--size); height: var(--size); animation: leaf-turn var(--turn) linear var(--start) infinite; animation-direction: var(--way); transform: rotate(var(--angle)); }
+@keyframes leaf-fall { from { transform: translateY(-20px); } to { transform: translateY(calc(100% + 20px)); } }
+@keyframes leaf-sway { from { transform: translateX(calc(var(--reach) * -1)); } to { transform: translateX(var(--reach)); } }
+@keyframes leaf-turn { to { transform: rotate(360deg); } }
