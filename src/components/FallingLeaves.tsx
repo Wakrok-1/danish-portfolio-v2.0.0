@@ -1,149 +1,49 @@
-"use client";
+import "./fallingLeaves.css";
 
-import { useEffect, useRef } from "react";
+const COLOURS = ["#a78bfa", "#c4b5fd", "#8b5cf6", "#7c6dd8"];
 
-interface Leaf {
-  x: number; y: number;
-  size: number;
-  speed: number;
-  rotation: number;
-  rotSpeed: number;
-  swayPhase: number;
-  swaySpeed: number;
-  opacity: number;
-  colorIdx: number;
-}
+/** Always the same number for the same leaf, so the server and the browser draw the same picture. */
+const mix = (leaf: number, part: number) => {
+  const n = Math.sin(leaf * 127.1 + part * 311.7) * 43758.5453;
+  return n - Math.floor(n);
+};
+const between = (low: number, high: number, at: number) => (low + (high - low) * at).toFixed(2);
 
-// Violet-tinted leaf palette matching the accent system
-const COLORS: [number, number, number][] = [
-  [167, 139, 250],  // violet-400
-  [196, 181, 253],  // violet-300
-  [139,  92, 246],  // violet-500
-  [124, 109, 216],  // accent-dim tint
-];
-
-function drawLeaf(ctx: CanvasRenderingContext2D, leaf: Leaf) {
-  const [r, g, b] = COLORS[leaf.colorIdx];
-  const s = leaf.size;
-
-  ctx.save();
-  ctx.translate(leaf.x, leaf.y);
-  ctx.rotate(leaf.rotation);
-  ctx.globalAlpha = leaf.opacity;
-
-  // Leaf body — elongated teardrop
-  ctx.beginPath();
-  ctx.moveTo(0, -s);
-  ctx.bezierCurveTo( s * 0.6, -s * 0.55,  s * 0.6,  s * 0.55, 0,  s);
-  ctx.bezierCurveTo(-s * 0.6,  s * 0.55, -s * 0.6, -s * 0.55, 0, -s);
-  ctx.closePath();
-  ctx.fillStyle   = `rgba(${r},${g},${b},0.18)`;
-  ctx.fill();
-  ctx.strokeStyle = `rgba(${r},${g},${b},0.38)`;
-  ctx.lineWidth   = 0.6;
-  ctx.stroke();
-
-  // Central midrib
-  ctx.beginPath();
-  ctx.moveTo(0, -s * 0.8);
-  ctx.lineTo(0,  s * 0.8);
-  ctx.strokeStyle = `rgba(${r},${g},${b},0.5)`;
-  ctx.lineWidth   = 0.45;
-  ctx.stroke();
-
-  // Two side veins
-  for (const dir of [-1, 1]) {
-    ctx.beginPath();
-    ctx.moveTo(0, -s * 0.1);
-    ctx.quadraticCurveTo(dir * s * 0.35, s * 0.05, dir * s * 0.48, s * 0.35);
-    ctx.strokeStyle = `rgba(${r},${g},${b},0.28)`;
-    ctx.lineWidth   = 0.3;
-    ctx.stroke();
-  }
-
-  ctx.restore();
-}
-
-function spawn(w: number, h: number, scatter = false): Leaf {
+const leaves = Array.from({ length: 32 }, (_, i) => {
+  const at = (part: number) => mix(i + 1, part);
   return {
-    x:         Math.random() * w,
-    y:         scatter ? Math.random() * h : -(Math.random() * 40 + 10),
-    size:      Math.random() * 7 + 5,      // 5–12 px
-    speed:     Math.random() * 0.6 + 0.35,
-    rotation:  Math.random() * Math.PI * 2,
-    rotSpeed:  (Math.random() - 0.5) * 0.011,
-    swayPhase: Math.random() * Math.PI * 2,
-    swaySpeed: Math.random() * 0.014 + 0.006,
-    opacity:   Math.random() * 0.45 + 0.18,
-    colorIdx:  Math.floor(Math.random() * COLORS.length),
+    colour: COLOURS[i % COLOURS.length],
+    style: {
+      "--x": `${between(0, 100, at(1))}%`,
+      "--rest": `${between(0, 100, at(2))}%`, // where it hangs when the visitor asked for less motion
+      "--size": `${between(10, 24, at(3))}px`,
+      "--fade": between(0.18, 0.63, at(4)),
+      "--fall": `${between(18, 45, at(5))}s`,
+      "--start": `-${between(0, 45, at(2))}s`, // they are already on their way
+      "--sway": `${between(3, 8, at(6))}s`,
+      "--reach": `${between(20, 70, at(7))}px`,
+      "--turn": `${between(20, 90, at(8))}s`,
+      "--way": i % 2 ? "reverse" : "normal",
+      "--angle": `${between(0, 360, at(9))}deg`,
+    } as React.CSSProperties,
   };
-}
+});
 
+/** Quiet leaves behind the keyboard. No canvas and no JavaScript. */
 export default function FallingLeaves() {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const animRef   = useRef<number>(0);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    const resize = () => {
-      canvas.width  = canvas.offsetWidth  || window.innerWidth;
-      canvas.height = canvas.offsetHeight || 800;
-    };
-    resize();
-    const ro = new ResizeObserver(resize);
-    ro.observe(canvas);
-
-    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const COUNT = 32;
-    // Scatter initial leaves throughout canvas so effect is immediate
-    const leaves: Leaf[] = Array.from({ length: COUNT }, () =>
-      spawn(canvas.width, canvas.height, true)
-    );
-
-    const draw = () => {
-      const w = canvas.width;
-      const h = canvas.height;
-      ctx.clearRect(0, 0, w, h);
-
-      leaves.forEach((leaf, i) => {
-        leaf.swayPhase += leaf.swaySpeed;
-        leaf.x         += Math.sin(leaf.swayPhase) * 0.45;
-        leaf.y         += leaf.speed;
-        leaf.rotation  += leaf.rotSpeed;
-
-        if (leaf.y > h + leaf.size + 5) {
-          leaves[i] = spawn(w, h, false);
-        }
-
-        drawLeaf(ctx, leaf);
-      });
-
-      if (!calm) animRef.current = requestAnimationFrame(draw);
-    };
-
-    // Only draw while the leaves are on screen
-    const io = new IntersectionObserver(([entry]) => {
-      cancelAnimationFrame(animRef.current);
-      if (entry.isIntersecting) draw();
-    });
-    io.observe(canvas);
-    return () => {
-      io.disconnect();
-      cancelAnimationFrame(animRef.current);
-      ro.disconnect();
-    };
-  }, []);
-
   return (
-    <canvas
-      ref={canvasRef}
-      className="absolute inset-0 w-full h-full pointer-events-none"
-      style={{ zIndex: 0 }}
-      aria-hidden="true"
-    />
+    <div className="leaves pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+      {leaves.map(({ colour, style }, i) => (
+        <span key={i} className="leaf" style={style}>
+          <i>
+            <svg viewBox="-12 -12 24 24" fill="none" stroke={colour}>
+              <path d="M0-12C7.2-6.6 7.2 6.6 0 12-7.2 6.6-7.2-6.6 0-12Z" fill={colour} fillOpacity=".18" strokeOpacity=".38" />
+              <path d="M0-9.6V9.6" strokeOpacity=".5" strokeWidth=".7" />
+              <path d="M0-1.2Q4.2.6 5.8 4.2M0-1.2Q-4.2.6-5.8 4.2" strokeOpacity=".28" strokeWidth=".5" />
+            </svg>
+          </i>
+        </span>
+      ))}
+    </div>
   );
 }

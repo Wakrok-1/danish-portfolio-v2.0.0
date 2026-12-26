@@ -37,7 +37,7 @@ export default function Story() {
                 </div>
               ))}
               {stops.map((stop, i) => (
-                <div key={stop.id} className="story-place" style={{ "--i": i } as React.CSSProperties}>
+                <div key={stop.id} className="story-place" data-far={Math.abs(at - i) > 1} style={{ "--i": i } as React.CSSProperties}>
                   <SketchArt art={places[stop.id]} on={at >= i} className="h-full w-full" />
                 </div>
               ))}

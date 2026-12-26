@@ -1,0 +1,28 @@
+/* Follow (JavaScript) > appear > click > float > the cat */
+.cursor-cat { position: fixed; top: 0; left: 0; z-index: 9998; pointer-events: none; transition: opacity 0.25s ease; }
+.cursor-cat-show { opacity: 0; visibility: hidden; transform: scale(0.5); transition: opacity 0.3s ease, transform 0.3s ease, visibility 0s 0.3s; }
+.cursor-cat-show[data-on="true"] { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+.cursor-cat svg { display: block; overflow: visible; }
+.cursor-cat [data-part] { transform-box: fill-box; transform-origin: center; }
+
+.cursor-cat-float { animation: cc-float 2.5s ease-in-out infinite; }
+[data-walking="true"] .cursor-cat-float { animation: none; }
+[data-clicking="true"] .cursor-cat-click { animation: cc-click 0.35s ease; }
+[data-clicking="true"] [data-part="body"] { animation: cc-squash 0.2s ease; }
+[data-walking="true"] [data-part="ear-left"] { transform-origin: 50% 100%; animation: cc-ear 0.4s ease-in-out infinite; }
+[data-walking="true"] [data-part="ear-right"] { transform-origin: 50% 100%; animation: cc-ear 0.4s ease-in-out 0.1s infinite reverse; }
+[data-walking="true"] [data-part="paw"] { animation: cc-paw 0.3s ease-in-out infinite; }
+[data-walking="true"] [data-part="paw"]:nth-of-type(even) { animation-delay: 0.15s; }
+[data-part="iris"], [data-part="pupil"] { transition: transform 0.08s ease; }
+[data-blink="true"] :is([data-part="iris"], [data-part="pupil"]) { transform: scaleY(0.12); }
+[data-blink="true"] [data-part="shine"] { opacity: 0; }
+[data-clicking="true"]:not([data-blink="true"]) :is([data-part="iris"], [data-part="pupil"]) { transform: scale(0.5); }
+[data-part="spark"] { opacity: 0; }
+[data-clicking="true"] [data-part="spark"] { animation: cc-spark 0.3s ease; }
+
+@keyframes cc-float { 50% { transform: translateY(-5px); } }
+@keyframes cc-click { 30% { transform: scale(1.25); } 70% { transform: scale(0.95); } }
+@keyframes cc-squash { 50% { transform: translateY(-2px) scaleY(0.78); } }
+@keyframes cc-ear { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+@keyframes cc-paw { 50% { transform: translateY(-3px) scaleX(0.82); } }
+@keyframes cc-spark { from { opacity: 0.8; transform: scale(0); } 50% { opacity: 0.4; transform: scale(1.5); } to { opacity: 0; transform: scale(0); } }

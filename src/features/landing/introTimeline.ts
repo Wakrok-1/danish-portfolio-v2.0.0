@@ -101,7 +101,6 @@ export function playIntro(tasks: Promise<unknown>[]): IntroHandle {
     const frameHeight = height * 0.24;
     const left = (width - frameWidth) / 2;
     const top = height * 0.38;
-    const bottom = height - top - frameHeight;
 
     const target = name.getBoundingClientRect();
     const word = document.createRange();
@@ -111,7 +110,8 @@ export function playIntro(tasks: Promise<unknown>[]): IntroHandle {
     const full = `translate(${target.left}px,${target.top}px) scale(1)`;
 
     drawLines(width, height);
-    const box = { left: `${left}px`, right: `${left}px`, top: `${top}px`, bottom: `${bottom}px` };
+    // Moved with transform, so the browser does not count it as a page that jumps
+    const box = { width: `${frameWidth}px`, height: `${frameHeight}px`, transform: `translate(${left}px,${top}px)` };
     animate(frame, [{ ...box, opacity: 0 }, { ...box, opacity: 1 }], { duration: 500, delay: 350 });
 
     title.style.width = `${target.width}px`;
@@ -131,7 +131,7 @@ export function playIntro(tasks: Promise<unknown>[]): IntroHandle {
     hero.style.height = "100svh";
     reveals.forEach((el) => animate(el, [{ opacity: 0 }, { opacity: 0 }], { duration: 1 }));
     const grow = { duration: 1150, easing: EASE_IN_OUT };
-    animate(frame, [{ ...box, opacity: 1 }, { left: "0px", right: "0px", top: "0px", bottom: "0px", opacity: 0 }], grow);
+    animate(frame, [{ ...box, opacity: 1 }, { width: `${width}px`, height: `${height}px`, transform: "translate(0px,0px)", opacity: 0 }], grow);
     animate(byId("intro-lines"), [{ opacity: 1 }, { opacity: 0 }], { duration: 600 });
     const ink = getComputedStyle(root).getPropertyValue("--text");
     animate(title, [{ transform: small, color: "#fff" }, { transform: full, color: ink }], grow);

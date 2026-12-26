@@ -1,6 +1,6 @@
 import Header from "@/components/layout/Header";
 import MusicPlayer from "@/components/layout/MusicPlayer";
-import { CursorCat } from "@/components/lazy";
+import CursorCat from "@/components/cursorCat/CursorCat";
 import MarqueeBar from "@/components/MarqueeBar";
 import ClassSelect from "@/features/classes/ClassSelect";
 import ContactPhone from "@/features/contact/ContactPhone";
@@ -31,13 +31,13 @@ export default function HomePage() {
         <ClassSelect />
 
         {/* ── Marquee separator (reverse) ── */}
-        <MarqueeBar direction="right" speed={40} />
+        <MarqueeBar direction="right" />
 
         {/* ── Projects ── */}
         <ProjectWheel />
 
         {/* ── Marquee separator ── */}
-        <MarqueeBar speed={35} />
+        <MarqueeBar seconds={71} />
 
         {/* ── Tech stack ── */}
         <SkillKeyboard />

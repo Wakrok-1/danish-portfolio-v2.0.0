@@ -1,0 +1,10 @@
+/* The bar with skills that never stops. Two equal rows move by exactly one row, so the loop has no seam. */
+.marquee { content-visibility: auto; contain-intrinsic-block-size: 43px; background: var(--surface); border-block: 1px solid var(--border); }
+.marquee::before, .marquee::after { content: ""; position: absolute; inset-block: 0; z-index: 1; width: 80px; pointer-events: none; }
+.marquee::before { left: 0; background: linear-gradient(to right, var(--surface), transparent); }
+.marquee::after { right: 0; background: linear-gradient(to left, var(--surface), transparent); }
+.marquee-row { display: flex; flex: none; align-items: center; min-width: 100%; animation: marquee var(--time) linear infinite; }
+.marquee[data-direction="right"] .marquee-row { animation-direction: reverse; }
+.marquee-row li { display: flex; align-items: center; gap: 20px; margin-inline: 20px; padding-block: 14px; white-space: nowrap; font: 10px/1.5 var(--font-mono); letter-spacing: 0.18em; text-transform: uppercase; color: var(--text-3); }
+.marquee-row li::after { content: "/"; font: 6px/1.5 var(--font-body); letter-spacing: 0; color: var(--border-hover); }
+@keyframes marquee { to { transform: translateX(-100%); } }
