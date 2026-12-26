@@ -1,3 +1,5 @@
+import { loreng } from "./loreng";
+
 /** What I wear at every stop. Uniforms are drawn after my own photos. */
 export type Outfit = "cadet" | "officer" | "robe" | "suit";
 
@@ -12,14 +14,13 @@ export const cloth: Record<Outfit, { sleeve: string; legs: string; legsBack: str
   suit: { sleeve: NAVY, legs: NAVY, legsBack: NAVY_DARK },
 };
 
-/** The blue digital camouflage of the air force. Goes once into the drawing. */
+/** Goes once into the drawing, then "url(#loreng)" works as a fill */
 export function LorengPattern() {
+  const { width, height, pixel, base, layers } = loreng;
   return (
-    <pattern id="loreng" width="36" height="36" patternUnits="userSpaceOnUse">
-      <path d="M0 0 H36 V36 H0 Z" fill="#a4afc3" />
-      <path d="M0 3 h9 v3 h6 v6 h-9 v-3 H0 Z M21 0 h9 v3 h6 v6 h-9 V6 h-6 Z M12 18 h9 v3 h6 v6 H15 v-3 h-3 Z M0 24 h6 v6 h6 v3 H0 Z M27 27 h9 v6 h-6 v3 h-3 Z M30 15 h6 v6 h-3 v-3 h-3 Z" fill="#2b3966" />
-      <path d="M15 6 h6 v3 h3 v3 h-9 Z M3 12 h6 v6 H6 v-3 H3 Z M24 12 h6 v3 h-3 v6 h-3 Z M18 30 h6 v6 h-3 v-3 h-3 Z M33 21 h3 v3 h-3 Z M0 33 h6 v3 H0 Z" fill="#2f7fcb" />
-      <path d="M9 0 h6 v3 H9 Z M0 18 h3 v3 H0 Z M27 21 h6 v3 h-6 Z M12 27 h3 v3 h-3 Z M30 9 h3 v3 h-3 Z M6 21 h3 v3 H6 Z" fill="#dde3ee" />
+    <pattern id="loreng" width={width} height={height} patternUnits="userSpaceOnUse" patternTransform={`scale(${pixel})`} shapeRendering="crispEdges">
+      <path d={`M0 0h${width}v${height}h-${width}`} fill={base} />
+      {layers.map(({ fill, d }) => <path key={fill} d={d} fill={fill} />)}
     </pattern>
   );
 }
@@ -28,7 +29,7 @@ function Cadet() {
   return (
     <>
       <path d="M44 106 C52 96 100 96 108 106 L107 204 L45 204 Z" fill={LORENG} />
-      <path d="M62 97 L77 120 L93 97 Z" fill={DRESS_DARK} />
+      <path d="M62 97 L77 120 L93 97 Z" fill={BLACK} />
       <path d="M58 95 L50 107 L64 116 L77 122 L66 98 Z M97 95 L105 107 L91 116 L77 122 L89 98 Z" fill={LORENG} strokeWidth="3" />
       <path d="M80 122 L80 204" fill="none" strokeWidth="2.6" />
       <path d="M56 138 h18 v7 l-9 5 l-9 -5 Z M88 138 h17 v7 l-8.5 5 l-8.5 -5 Z" fill={LORENG} strokeWidth="2.4" />
@@ -118,7 +119,14 @@ export function Cuff({ x, outfit }: { x: number; outfit: Outfit }) {
 
 /** Combat boots for the cadet, a stripe and polished shoes for the officer. x is the middle of the leg. */
 export function LegDetails({ x, outfit }: { x: number; outfit: Outfit }) {
-  if (outfit === "cadet") return <path d={`M${x - 12.5} 252 Q${x} 257 ${x + 12.5} 252 L${x + 12} 280 L${x - 13} 280 Z M${x - 4} 262 h11 M${x - 4} 269 h11`} fill={BLACK} stroke="#4b4f6b" strokeWidth="2.6" />;
+  if (outfit === "cadet")
+    return (
+      <>
+        <path d={`M${x - 11.5} 242 L${x + 11.5} 242 L${x + 11.5} 280 L${x - 12.5} 280 Z`} fill={BLACK} stroke="#565b7c" strokeWidth="2.6" />
+        <path d={`M${x + 1} 252 l8 3 m0 -3 l-8 3 M${x + 1} 260 l8 3 m0 -3 l-8 3 M${x + 1} 268 l8 3 m0 -3 l-8 3`} fill="none" stroke="#8f93b5" strokeWidth="1.5" />
+        <path d={`M${x - 13} 222 Q${x - 18} 240 ${x - 12} 246 Q${x} 250 ${x + 12} 246 Q${x + 18} 240 ${x + 13} 222`} fill={LORENG} strokeWidth="3" />
+      </>
+    );
   if (outfit === "officer") return <path d={`M${x - 10} 206 L${x - 8} 274`} fill="none" stroke={SKY} strokeWidth="3.4" />;
   return null;
 }
