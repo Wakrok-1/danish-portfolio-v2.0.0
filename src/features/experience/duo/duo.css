@@ -1,0 +1,68 @@
+/* We stay on the screen, the world moves */
+.duo { --duo-line: #8d86b8; --cat-line: #a79be0; position: absolute; z-index: 1; bottom: calc(var(--road) - 16px); left: var(--duo-left); width: var(--duo); transition: transform 0.25s ease; }
+[data-theme="light"] .duo { --duo-line: #130b2b; --cat-line: #130b2b; }
+.duo[data-back="true"][data-moving="true"] { transform: scaleX(-1); }
+
+/* ── Joints ── */
+.man, .man-top, .man-leg, .man-arm { transform-box: view-box; transition: transform 0.35s cubic-bezier(0.3, 1.4, 0.5, 1); }
+.man, .man-top { transform-origin: 78px 196px; }
+.man-leg { transform-origin: 78px 190px; }
+.arm-leash { transform-origin: 102px 112px; transform: rotate(-48deg); }
+.arm-free { transform-origin: 48px 112px; transform: rotate(8deg); }
+.cat-leg { transform-box: fill-box; transform-origin: 50% 0; }
+.cat-tail { transform-box: fill-box; transform-origin: 90% 90%; animation: duo-tail 1.6s ease-in-out infinite alternate; }
+.cat-eyes, .man-eyes { transform-box: fill-box; transform-origin: center; animation: duo-blink 4.4s infinite; }
+.man-eyes { animation-delay: -1.7s; }
+.man-tassel { transform-box: fill-box; transform-origin: 50% 0; animation: duo-tail 0.9s ease-in-out infinite alternate; }
+.cat-ground, .cat-shoulder, .leash path, .duo-dust { transition: opacity 0.18s ease, transform 0.35s ease; }
+.cat-shoulder, .leash-drag, .leash-run, .duo-dust { opacity: 0; }
+
+/* ── Walking ── */
+.duo[data-moving="true"] .step-a { animation: duo-step 0.42s ease-in-out infinite alternate; }
+.duo[data-moving="true"] .step-b { animation: duo-step 0.42s ease-in-out infinite alternate-reverse; }
+.duo[data-moving="true"] .arm-free { animation: duo-arm 0.42s ease-in-out infinite alternate-reverse; }
+.duo[data-moving="true"] .man-top, .duo[data-moving="true"] .cat-body { animation: duo-bob 0.21s ease-in-out infinite alternate; }
+
+/* ── The cat pulls. When we stand still I put my heels down ── */
+.duo[data-act="drag"] .leash-walk { opacity: 0; }
+.duo[data-act="drag"]:not([data-moving="true"]) .leash-drag, .duo[data-act="drag"][data-moving="true"] .leash-run { opacity: 1; }
+.duo[data-act="drag"] .arm-leash { transform: rotate(-88deg); }
+.duo[data-act="drag"] .arm-free { transform: rotate(52deg); }
+.duo[data-act="drag"] .cat-ground { transform: translateX(26px); animation: duo-tug 0.5s ease-in-out infinite alternate; }
+.duo[data-act="drag"]:not([data-moving="true"]) .man { transform: rotate(-11deg) translate(-8px, 2px); }
+.duo[data-act="drag"]:not([data-moving="true"]) .man-leg.step-a { transform: rotate(-14deg); }
+.duo[data-act="drag"]:not([data-moving="true"]) .man-leg.step-b { transform: rotate(-33deg); }
+.duo[data-act="drag"][data-moving="true"] .man { transform: rotate(10deg); }
+.duo[data-act="drag"][data-moving="true"] .step-a { animation: duo-run 0.24s ease-in-out infinite alternate; }
+.duo[data-act="drag"][data-moving="true"] .step-b { animation: duo-run 0.24s ease-in-out infinite alternate-reverse; }
+.duo[data-act="drag"][data-moving="true"] .duo-dust { opacity: 1; animation: duo-dust 0.3s linear infinite; }
+
+/* ── The jump ── */
+.duo[data-act="jump"] :is(.cat-ground, .leash-walk) { opacity: 0; }
+.duo[data-act="jump"] .cat-ground { transform: translate(-90px, -60px); }
+.duo[data-act="jump"] .cat-shoulder { opacity: 1; }
+.duo[data-act="jump"]:not([data-moving="true"]) .man { animation: duo-jump 1.7s cubic-bezier(0.4, 0, 0.4, 1) infinite; }
+.duo[data-act="jump"]:not([data-moving="true"]) .arm-leash { animation: duo-cheer 1.7s ease-in-out infinite; }
+.duo[data-act="jump"]:not([data-moving="true"]) .step-a { animation: duo-kick-a 1.7s ease-in-out infinite; }
+.duo[data-act="jump"]:not([data-moving="true"]) .step-b { animation: duo-kick-b 1.7s ease-in-out infinite; }
+
+/* ── New clothes ── */
+.man-suit-up { animation: duo-suit-up 0.55s ease; }
+/* ── The opening: shadows only, and the clothes change like the years ── */
+.duo[data-shadow="true"] svg { filter: brightness(0); }
+.man-look { opacity: 0; animation: duo-look 3.3s steps(1) infinite; }
+
+@keyframes duo-step { from { transform: rotate(-21deg); } to { transform: rotate(21deg); } }
+@keyframes duo-run { from { transform: rotate(-40deg); } to { transform: rotate(34deg); } }
+@keyframes duo-arm { from { transform: rotate(-24deg); } to { transform: rotate(30deg); } }
+@keyframes duo-bob { to { transform: translateY(-4px); } }
+@keyframes duo-tail { from { transform: rotate(-7deg); } to { transform: rotate(9deg); } }
+@keyframes duo-blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.08); } }
+@keyframes duo-tug { from { transform: translateX(26px); } to { transform: translateX(32px); } }
+@keyframes duo-dust { from { transform: translateX(8px); } to { transform: translateX(-22px); } }
+@keyframes duo-jump { 0%, 100% { transform: scaleY(1); } 12% { transform: translateY(6px) scaleY(0.95); } 45% { transform: translateY(-46px) scaleY(1.02); } 78% { transform: translateY(0); } 86% { transform: translateY(5px) scaleY(0.96); } }
+@keyframes duo-cheer { 0%, 12%, 80%, 100% { transform: rotate(-60deg); } 45% { transform: rotate(-150deg); } }
+@keyframes duo-kick-a { 0%, 14%, 78%, 100% { transform: none; } 45% { transform: rotate(26deg); } }
+@keyframes duo-kick-b { 0%, 14%, 78%, 100% { transform: none; } 45% { transform: rotate(-22deg); } }
+@keyframes duo-suit-up { from { filter: brightness(2.4) drop-shadow(0 0 14px #38c6ff); } }
+@keyframes duo-look { 0% { opacity: 1; } 33.4%, 100% { opacity: 0; } }
