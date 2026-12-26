@@ -1,14 +1,16 @@
-import FallingLeaves from "@/components/FallingLeaves";
 import Header from "@/components/layout/Header";
 import MusicPlayer from "@/components/layout/MusicPlayer";
-import { CursorCat, ProjectWheel } from "@/components/lazy";
+import { CursorCat } from "@/components/lazy";
 import MarqueeBar from "@/components/MarqueeBar";
-import TechStack from "@/components/TechStack";
 import ClassSelect from "@/features/classes/ClassSelect";
+import ContactPhone from "@/features/contact/ContactPhone";
+import Story from "@/features/experience/Story";
 import Hero from "@/features/landing/Hero";
 import Intro from "@/features/landing/Intro";
+import ProjectWheel from "@/features/projects/ProjectWheel";
+import SkillKeyboard from "@/features/skills/SkillKeyboard";
 
-/** Game view. The landing page is new; the sections below it are next in line. */
+/** Game view: every section with its game part. The page view shows the same data as plain text. */
 export default function HomePage() {
   return (
     <>
@@ -31,58 +33,20 @@ export default function HomePage() {
         {/* ── Marquee separator (reverse) ── */}
         <MarqueeBar direction="right" speed={40} />
 
-        {/* ── Project Wheels ── */}
-        <section
-          id="projects"
-          className="relative min-h-screen flex flex-col items-center justify-center py-24 px-4"
-          style={{ background: "var(--bg)" }}
-        >
-          <div
-            className="absolute inset-0 pointer-events-none"
-            style={{ background: "radial-gradient(ellipse at 50% 40%, rgba(120,70,255,0.06) 0%, transparent 65%)" }}
-          />
-
-          <div className="relative z-10 w-full max-w-7xl">
-            <div className="text-center mb-16">
-              <span className="section-label">Portfolio</span>
-              <h2 className="font-heading font-bold text-4xl md:text-5xl mb-4" style={{ color: "var(--text)" }}>
-                Select Your Domain
-              </h2>
-              <div className="flex items-center justify-center gap-4 mb-4">
-                <div className="h-px w-24" style={{ background: "linear-gradient(to right, transparent, var(--accent))" }} />
-                <div className="w-1.5 h-1.5 rounded-full" style={{ background: "var(--accent)", boxShadow: "0 0 8px rgba(167,139,250,0.8)" }} />
-                <div className="h-px w-24" style={{ background: "linear-gradient(to left, transparent, var(--accent))" }} />
-              </div>
-              <p className="font-mono text-[10px] tracking-[0.22em] uppercase" style={{ color: "var(--text-3)" }}>
-                Hover · Click · Explore
-              </p>
-            </div>
-            <ProjectWheel />
-          </div>
-        </section>
+        {/* ── Projects ── */}
+        <ProjectWheel />
 
         {/* ── Marquee separator ── */}
         <MarqueeBar speed={35} />
 
-        {/* ── Tech Stack ── */}
-        <section
-          id="tech"
-          className="relative min-h-screen flex flex-col items-center justify-center py-24 px-4 overflow-hidden"
-          style={{ background: "var(--bg)" }}
-        >
-          {/* Falling leaves ambient effect */}
-          <FallingLeaves />
+        {/* ── Tech stack ── */}
+        <SkillKeyboard />
 
-          {/* Subtle vignette so leaves don't compete with text */}
-          <div
-            className="absolute inset-0 pointer-events-none"
-            style={{ background: "radial-gradient(ellipse at 50% 50%, transparent 40%, var(--bg) 130%)", zIndex: 1 }}
-          />
+        {/* ── Experience ── */}
+        <Story />
 
-          <div className="relative w-full max-w-6xl" style={{ zIndex: 2 }}>
-            <TechStack />
-          </div>
-        </section>
+        {/* ── Contact ── */}
+        <ContactPhone />
 
         {/* ── Footer ── */}
         <footer

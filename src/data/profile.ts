@@ -22,4 +22,4 @@ export const profile = {
  * Path of the CV inside /public, for example "/danish-raimi-cv.pdf".
  * While it is null, no CV button is shown, so visitors never hit a 404.
  */
-export const cvUrl: string | null = null;
+export const cvUrl: string | null = "/danish-raimi-cv.pdf";

@@ -38,7 +38,7 @@ export const classes: SkillClass[] = [
         "Mock interviews that write down your answer, score it, and check your eye contact and posture while you talk.",
       url: "https://interviewiq-omega.vercel.app",
     },
-    tools: ["Next.js", "Groq", "Llama 3.3", "Whisper", "MediaPipe"],
+    tools: ["Next.js", "Groq", "GPT-OSS", "Whisper", "MediaPipe"],
   },
   {
     id: "wizard",
@@ -49,6 +49,7 @@ export const classes: SkillClass[] = [
     proof: {
       name: "Iqra’Now",
       about: "My final year project. It listens to Quran recitation and checks the Tajweed.",
+      url: "https://iqranow.vercel.app",
     },
     tools: ["Python", "TensorFlow", "librosa"],
   },
