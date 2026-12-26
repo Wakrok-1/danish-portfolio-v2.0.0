@@ -23,7 +23,7 @@ export const stops: Stop[] = [
     when: "Graduated December 2026",
     points: [
       "Majored in Data Science and Computational Intelligence, with a minor in Cybersecurity",
-      "CGPA 3.53, and on the Dean’s List in 2023",
+      "CGPA 3.53",
       "Built Iqra’Now, a Tajweed checker, as my final year project",
       "Commissioned as a Second Lieutenant (PSSTUDM)",
     ],

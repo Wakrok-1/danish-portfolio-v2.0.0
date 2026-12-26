@@ -2,7 +2,7 @@ export const degree = {
   name: "Bachelor of Computer Science (Hons)",
   school: "International Islamic University Malaysia",
   year: "2026",
-  notes: "Data Science and Computational Intelligence major, Cybersecurity minor. CGPA 3.53, Dean’s List 2023.",
+  notes: "Data Science and Computational Intelligence major, Cybersecurity minor. CGPA 3.53.",
 };
 
 export const certificates = [
