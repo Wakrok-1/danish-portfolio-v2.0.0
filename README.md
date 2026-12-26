@@ -1,45 +1,41 @@
-# Danish Raimi — Portfolio
+# Danish Raimi: portfolio
 
-A cinematic developer portfolio with a **Devil May Cry** dark aesthetic, built with Next.js 16, Tailwind CSS, and Framer Motion.
-
-## Quick Start
+Next.js 16, TypeScript, Tailwind CSS and Framer Motion.
 
 ```bash
-cd danish-portfolio
-npm install     # already done
-npm run dev     # open http://localhost:3000
+npm install
+npm run dev     # http://localhost:3000
 ```
 
-## Structure
+## Views
+
+| Route   | What it is                                              |
+| ------- | ------------------------------------------------------- |
+| `/`     | Game view: loading, intro, landing page and sections    |
+| `/page` | Page view: the same data, with no intro, scene or music |
+
+## Where things live
 
 ```
 src/
-├── app/
-│   ├── globals.css        # DMC theme, scanlines, scrollbar, custom utilities
-│   ├── layout.tsx         # Cinzel + Rajdhani + Orbitron Google Fonts
-│   └── page.tsx           # Composes all sections
-└── components/
-    ├── HeroSection.tsx    # Letterbox intro, animated name, cycling roles, particles
-    ├── SocialBar.tsx      # Fixed top nav with GitHub/LinkedIn/Instagram/WhatsApp/Telegram
-    ├── ParticleBackground.tsx  # Canvas particle system with mouse interaction
-    ├── ProjectWheel.tsx   # GTA V-style SVG weapon wheel (2 wheels × N segments)
-    ├── TechStack.tsx      # Skill badges with proficiency pips + progress bars
-    ├── AudioPlayer.tsx    # Ambient music player with visualizer bars
-    └── CursorCat.tsx      # Animated SVG cat that follows the cursor
+├── app/                 routes, layout and global styles (theme colours in globals.css)
+├── data/                all text and links: edit content here
+├── lib/boot.ts          sets the theme and intro state before first paint
+├── components/ui/       small reusable parts: Button, CvButton, Icon, ThemeToggle
+├── components/layout/   Header, MusicPlayer
+├── components/          older sections, moved into features/ as each one is revamped
+├── features/classes/    What I do: ClassSelect, ClassInfo, ClassTabs, CatStage, ClassList
+│   └── three/           3D stage, material, shapes and one file per cat
+└── features/landing/    LoadingScreen, Intro, Hero, FactsCard, BridgeScene,
+                         SketchReveal, SectionIndex
 ```
 
-## Add Your Audio
+## Common edits
 
-Place your MP3 at:
-```
-public/audio/relaxed.mp3
-```
+- **Job title, tagline, facts:** `src/data/profile.ts`
+- **CV:** put the PDF in `public/` and set `cvUrl` in `src/data/profile.ts`
+- **Colours:** the two token blocks at the top of `src/app/globals.css`
 
-## Add Projects
+## Branches
 
-In `ProjectWheel.tsx`, find the `WHEELS` array and replace placeholder projects
-inside each segment's `projects: []` array with your real projects.
-
-## Customise Social Links
-
-In `SocialBar.tsx`, update the `href` values in `SOCIAL_LINKS`.
+`feature/*` → `develop` → `main`. `main` is always the live version.

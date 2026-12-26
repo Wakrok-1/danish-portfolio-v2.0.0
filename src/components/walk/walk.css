@@ -1,0 +1,8 @@
+/* The text of a stop slides out while you walk, and the next one slides in */
+.walk-card { position: absolute; inset: 0 0 auto; opacity: 0; visibility: hidden; transform: translateX(46px); transition: opacity 0.22s ease, transform 0.35s ease, visibility 0s 0.25s; }
+.walk-card[data-past="true"] { transform: translateX(-46px); }
+.walk-card[data-on="true"] { opacity: 1; visibility: visible; transform: none; transition: opacity 0.35s ease 0.12s, transform 0.45s ease 0.08s, visibility 0s; }
+.walk-stop { display: inline-flex; align-items: center; gap: 8px; }
+.walk-stop::before { content: ""; height: 12px; width: 12px; border-radius: 50%; border: 2.5px solid var(--text-3); transition: background-color 0.3s ease, border-color 0.3s ease; }
+.walk-stop[aria-current] { color: var(--text); }
+.walk-stop[aria-current]::before { background: var(--stop); border-color: var(--stop); }

@@ -1,0 +1,34 @@
+.pstory-map { position: absolute; inset: 64px 0 0 44%; -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%); mask-image: linear-gradient(90deg, transparent, #000 12%); }
+.pstory-card { position: absolute; transform: translate(-50%, -50%) scale(0.9); padding: 18px 26px 26px; border-radius: 22px; background: var(--bg); border: 2.5px dashed var(--text-3); transition: transform 0.45s cubic-bezier(0.3, 1.4, 0.5, 1), border-color 0.3s ease; }
+.pstory-card[data-on="true"] { transform: translate(-50%, -50%); border: 2.5px solid var(--mark); }
+/* The colour runs in from the left, where the line comes from */
+.pstory-card::before { content: ""; position: absolute; inset: 0; border-radius: 19px; background: var(--surface); clip-path: circle(0% at 0% 50%); transition: clip-path 0.7s cubic-bezier(0.35, 0, 0.3, 1); }
+.pstory-card[data-on="true"]::before { clip-path: circle(150% at 0% 50%); }
+.pstory-card > * { position: relative; }
+.pstory-label { margin-bottom: 12px; font-weight: 600; color: var(--text-2); }
+.pstory-inside { display: grid; align-items: center; min-height: 270px; font-size: 1.06rem; }
+.pstory-number { display: grid; place-items: center; min-height: 250px; font: 700 120px/1 var(--font-heading, inherit); color: transparent; -webkit-text-stroke: 2.5px var(--text-3); }
+/* Paper for the map, it moves with the world */
+.pstory-dots { position: absolute; left: -1500px; top: -900px; width: 6200px; height: 1800px; opacity: 0.28; background: radial-gradient(circle, var(--text-3) 1.6px, transparent 2px) 0 0 / 46px 46px; }
+.pstory-spark { position: absolute; left: -10px; top: -10px; width: 20px; height: 20px; border-radius: 50%; background: #fff; border: 5px solid var(--mark); }
+
+.demo-in { animation: demo-in 0.45s cubic-bezier(0.3, 1.4, 0.5, 1) both; }
+@keyframes demo-in { from { opacity: 0; transform: translateY(14px); } }
+.demo-bar { transform-origin: 0 50%; animation: demo-bar 0.9s cubic-bezier(0.3, 0, 0.2, 1) both; }
+@keyframes demo-bar { from { transform: scaleX(0); } }
+
+.pstory-still { display: none; }
+@media (max-width: 1023px) {
+  .pstory-map { inset: 43svh 0 0; -webkit-mask-image: none; mask-image: none; }
+  .pstory-map { overflow: clip; }
+  .pstory-inside { min-height: 0; font-size: inherit; }
+  .pstory-links a + a { display: none; }
+  .pstory-number { min-height: 170px; font-size: 84px; }
+  .pstory-card { padding: 11px 15px 15px; font-size: 15px; }
+}
+@media (max-width: 1023px) and (max-height: 740px) {
+  .pstory-map { inset: 49svh 0 0; }
+  .pstory-card[data-on="true"] { transform: translate(-50%, -50%) scale(0.84); }
+}
+@media (prefers-reduced-motion: reduce) { .pstory { display: none; } .pstory-still { display: block; } }
+@media (scripting: none) { .pstory { display: none; } .pstory-still { display: block; } }

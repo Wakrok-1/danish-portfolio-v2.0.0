@@ -1,0 +1,30 @@
+.phone-hold { position: relative; width: min(318px, 84vw); transition: transform 0.7s cubic-bezier(0.25, 1.25, 0.45, 1); }
+.phone-hold[data-up="false"] { transform: translateY(115%) rotate(9deg); }
+.phone-hold[data-up="true"] { transform: rotate(2.5deg); }
+.phone-hold[data-up="true"] .phone { animation: phone-buzz 0.5s linear 0.75s 2; }
+@keyframes phone-buzz { 0%, 60%, 100% { transform: none; } 10%, 30%, 50% { transform: translateX(-3px) rotate(-0.7deg); } 20%, 40% { transform: translateX(3px) rotate(0.7deg); } }
+.phone-disc { position: absolute; left: 50%; top: 50%; width: min(640px, 128vw); aspect-ratio: 1; border-radius: 50%; background: var(--accent); opacity: 0.15; transform: translate(-50%, -50%); }
+
+/* The phone is always dark, in both themes */
+.phone { position: relative; z-index: 1; height: clamp(500px, 62svh, 590px); padding: 11px; border-radius: 42px; background: #1a1230; border: 3px solid #130b2b; box-shadow: 0 0 0 2px #7f6fc4, 0 26px 50px rgba(0, 0, 0, 0.35); }
+.phone-screen { border-radius: 30px; overflow: hidden; color: #fff; background: #241a45; }
+.phone-list { scrollbar-width: none; }
+.bubble { width: fit-content; max-width: 86%; padding: 9px 14px; border-radius: 17px 17px 17px 5px; background: #3a2d68; line-height: 1.35; animation: bubble 0.35s cubic-bezier(0.3, 1.5, 0.5, 1) both; }
+.bubble-me { margin-left: auto; border-radius: 17px 17px 5px 17px; background: #a78bfa; color: #130b2b; font-weight: 500; }
+@keyframes bubble { from { opacity: 0; transform: translateY(12px) scale(0.9); } }
+.bubble-dots { display: flex; gap: 5px; padding: 14px; }
+.bubble-dots i { width: 7px; height: 7px; border-radius: 50%; background: #fff; animation: dots 0.9s ease-in-out infinite; }
+.bubble-dots i:nth-child(2) { animation-delay: 0.15s; }
+.bubble-dots i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes dots { 0%, 60%, 100% { opacity: 0.35; } 30% { opacity: 1; transform: translateY(-4px); } }
+.phone-choice { display: grid; place-items: center; width: 100%; min-height: 46px; border-radius: 14px; border: 1.5px solid #a78bfa; color: #fff; font-weight: 600; transition: background-color 0.2s ease, color 0.2s ease; }
+.phone-choice:hover { background: #a78bfa; color: #130b2b; }
+.phone-main { background: #6fe3a5; border-color: #6fe3a5; color: #0c2a1b; }
+.phone-main:hover { background: #8bf0ba; color: #0c2a1b; }
+
+/* The cat behind it, holding on */
+.phone-cat { position: absolute; z-index: 0; left: 50%; bottom: calc(100% - 34px); width: 58%; transform: translateX(-50%); }
+.phone-paw { position: absolute; z-index: 2; top: -16px; width: 41px; height: 46px; border-radius: 24px; background: #39315c; border: 4px solid #130b2b; }
+.phone-paw-left { left: 17%; }
+.phone-paw-right { right: 17%; }
+body:has(.phone:hover) .cursor-cat { opacity: 0 !important; }

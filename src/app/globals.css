@@ -2,26 +2,61 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ─── Design Tokens ──────────────────────────────────────── */
+/* ─── Design tokens: every colour lives here, once per theme ─ */
 :root {
-  --bg:            #050505;
-  --surface:       #0F0F0F;
-  --surface-2:     #191919;
-  --border:        rgba(255,255,255,0.07);
-  --border-hover:  rgba(255,255,255,0.14);
-  --text:          #EDE9FF;
-  --text-2:        #A89EC9;
-  --text-3:        #5A5272;
-  --accent:        #A78BFA;
-  --accent-dim:    #7C6DD8;
-  --accent-bright: #C4B5FD;
+  color-scheme: dark;
+  --bg:            #08060f;
+  --surface:       #120d22;
+  --surface-2:     #1c1531;
+  --border:        rgba(255,255,255,0.14);
+  --border-hover:  rgba(255,255,255,0.28);
+  --text:          #f2eeff;
+  --text-2:        #c0b6dc;
+  --text-3:        #9d92bd;
+  --accent:        #a78bfa;
+  --accent-dim:    #7c6dd8;
+  --accent-bright: #c4b5fd;
   --accent-rgb:    167, 139, 250;
+  --on-accent:     #130b2b;
+  --header:        rgba(10,7,21,0.96);
+
+  /* Landing scene: Penang Bridge at night */
+  --sky-1: #0a0717;  --sky-2: #241650;  --sky-3: #6b4bb8;
+  --disc:  #f1eaff;  --stars: 1;
+  --hill-far: #3a2875;  --hill-mid: #291b58;
+  --sea: #1b1140;  --glint: #8f74dd;
+  --bridge: #c9b8ff;  --lamp: #ffd9a0;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg:            #f6f3ff;
+  --surface:       #fffdff;
+  --surface-2:     #ece6fb;
+  --border:        rgba(26,18,48,0.15);
+  --border-hover:  rgba(26,18,48,0.3);
+  --text:          #1a1230;
+  --text-2:        #443a63;
+  --text-3:        #5f5480;
+  --accent:        #5b35d0;
+  --accent-dim:    #7c6dd8;
+  --accent-bright: #4726ad;
+  --accent-rgb:    91, 53, 208;
+  --on-accent:     #ffffff;
+  --header:        rgba(246,243,255,0.97);
+
+  /* The same scene in the morning */
+  --sky-1: #d5caff;  --sky-2: #e9e0ff;  --sky-3: #ffe9dc;
+  --disc:  #fffaf0;  --stars: 0;
+  --hill-far: #b9a8ec;  --hill-mid: #9a85dc;
+  --sea: #c4b8f0;  --glint: #ffffff;
+  --bridge: #4d3794;  --lamp: #4d3794;
 }
 
 /* ─── Base ───────────────────────────────────────────────── */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; scroll-padding-top: 80px; }
 
 body {
   background-color: var(--bg);
@@ -46,20 +81,20 @@ body {
 /* ─── Glow utilities ─────────────────────────────────────── */
 .glow-text {
   text-shadow:
-    0 0 25px rgba(167,139,250,0.65),
-    0 0 55px rgba(167,139,250,0.30),
-    0 0 90px rgba(167,139,250,0.12);
+    0 0 25px rgba(var(--accent-rgb),0.65),
+    0 0 55px rgba(var(--accent-rgb),0.30),
+    0 0 90px rgba(var(--accent-rgb),0.12);
 }
 .glow-sm {
   text-shadow:
-    0 0 15px rgba(167,139,250,0.5),
-    0 0 30px rgba(167,139,250,0.2);
+    0 0 15px rgba(var(--accent-rgb),0.5),
+    0 0 30px rgba(var(--accent-rgb),0.2);
 }
 .glow-border {
   box-shadow:
-    0 0 20px rgba(167,139,250,0.18),
-    0 0 40px rgba(167,139,250,0.06),
-    inset 0 0 20px rgba(167,139,250,0.03);
+    0 0 20px rgba(var(--accent-rgb),0.18),
+    0 0 40px rgba(var(--accent-rgb),0.06),
+    inset 0 0 20px rgba(var(--accent-rgb),0.03);
 }
 
 /* ─── Surface card ───────────────────────────────────────── */
@@ -69,8 +104,8 @@ body {
   transition: border-color 0.25s ease, box-shadow 0.25s ease;
 }
 .card:hover {
-  border-color: rgba(167,139,250,0.25);
-  box-shadow: 0 0 32px rgba(167,139,250,0.08), 0 4px 24px rgba(0,0,0,0.4);
+  border-color: rgba(var(--accent-rgb),0.25);
+  box-shadow: 0 0 32px rgba(var(--accent-rgb),0.08), 0 4px 24px rgba(0,0,0,0.4);
 }
 
 /* ─── Glass card ─────────────────────────────────────────── */
@@ -115,22 +150,6 @@ body {
   color: var(--accent-bright);
 }
 
-/* ─── Audio button position ──────────────────────────────── */
-.audio-btn {
-  position: fixed;
-  bottom: 24px;
-  right: 24px;
-  z-index: 100;
-}
-
-/* ─── Canvas ─────────────────────────────────────────────── */
-#particle-canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-
 /* ─── Section label pattern ──────────────────────────────── */
 .section-label {
   font-family: var(--font-mono), monospace;
@@ -156,11 +175,37 @@ body {
 }
 .dot-level .dot-filled {
   background: var(--accent);
-  box-shadow: 0 0 6px rgba(167,139,250,0.7), 0 0 12px rgba(167,139,250,0.3);
+  box-shadow: 0 0 6px rgba(var(--accent-rgb),0.7), 0 0 12px rgba(var(--accent-rgb),0.3);
 }
 .dot-level .dot-empty  { background: var(--surface-2); border: 1px solid var(--border-hover); }
 
 /* ─── Section label glow ─────────────────────────────────── */
 .section-label {
-  text-shadow: 0 0 14px rgba(167,139,250,0.5);
+  text-shadow: 0 0 14px rgba(var(--accent-rgb),0.5);
 }
+
+/* ─── Intro ──────────────────────────────────────────────────
+   The script in layout.tsx sets data-intro="play" before first paint.
+   Without it the page is simply there, so it also works with no JavaScript. */
+.intro-only { display: none; }
+[data-intro="play"], [data-intro="play"] body { overflow: hidden; }
+[data-intro="play"] .intro-only { display: block; }
+[data-intro="play"] .intro-hide { visibility: hidden; }
+
+.cat-tail {
+  transform-box: fill-box;
+  transform-origin: 0% 100%;
+  animation: cat-tail 3.2s ease-in-out infinite;
+}
+@keyframes cat-tail { 50% { transform: rotate(14deg); } }
+@keyframes equalizer { to { height: 14px; } }
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* The cursor cat can fade away over parts that have their own cat or drawing */
+.cursor-cat { transition: opacity 0.25s ease; }

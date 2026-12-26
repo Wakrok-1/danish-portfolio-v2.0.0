@@ -1,0 +1,15 @@
+.lamp-bulb { fill: var(--surface-2); stroke: var(--text-3); stroke-width: 2; transition: fill 0.2s ease; }
+.lamp-beam { fill: transparent; transition: fill 0.25s ease; }
+[data-theme="light"] .lamp-bulb { fill: #ffc531; stroke: #1a1230; }
+[data-theme="light"] .lamp-beam { fill: rgba(255, 197, 49, 0.35); }
+/* The cord hangs out of the header, so it looks like something to pull */
+.lamp-cord { position: absolute; left: 31px; top: 27px; width: 2.5px; height: 46px; background: var(--text-3); pointer-events: none; transform-origin: top; }
+.lamp-cord::after { content: ""; position: absolute; left: 50%; top: 100%; width: 13px; height: 17px; border-radius: 45% 45% 50% 50%; background: var(--accent); border: 2px solid var(--text); transform: translate(-50%, -2px); transition: background-color 0.2s ease; }
+.lamp::after { content: ""; position: absolute; left: 14px; top: 100%; width: 36px; height: 48px; } /* the cord can be clicked too */
+@media (min-width: 1024px) { .lamp-cord { height: 52px; } .lamp::after { height: 58px; } }
+@media (hover: hover) { .lamp:hover .lamp-cord { animation: cord-swing 0.9s ease-in-out infinite alternate; } }
+@keyframes cord-swing { from { transform: rotate(5deg); } to { transform: rotate(-5deg); } }
+
+.view-hint { position: absolute; right: 0; top: calc(100% + 14px); width: max-content; max-width: 220px; padding: 9px 13px; border-radius: 12px; background: var(--text); color: var(--bg); font-weight: 600; line-height: 1.3; animation: view-hint 0.4s cubic-bezier(0.3, 1.5, 0.5, 1) both; }
+.view-hint::before { content: ""; position: absolute; right: 34px; top: -7px; border: 8px solid transparent; border-top: 0; border-bottom-color: var(--text); }
+@keyframes view-hint { from { opacity: 0; transform: translateY(-8px) scale(0.9); } }

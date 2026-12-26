@@ -1,0 +1,33 @@
+/* ── The wheel ── */
+.wheel-disc { opacity: 0.16; transition: background-color 0.5s ease; }
+.wheel-slice { outline: none; transition: transform 0.45s cubic-bezier(0.3, 1.5, 0.5, 1), opacity 0.3s ease; transform-origin: 320px 320px; }
+.wheel-rim { fill: none; stroke: var(--border); }
+.wheel-face { fill: var(--surface); stroke: var(--surface); transition: fill 0.25s ease, stroke 0.25s ease; }
+.wheel-slice[data-aimed="true"] .wheel-rim { stroke: var(--text-3); }
+.wheel-slice[data-aimed="true"]:not([aria-selected="true"]) .wheel-face { fill: var(--surface-2); stroke: var(--surface-2); }
+.wheel-slice:focus-visible .wheel-rim { stroke: var(--text); stroke-width: 24; }
+.wheel-needle { transform-origin: 320px 320px; transition: transform 0.4s cubic-bezier(0.3, 1.35, 0.5, 1); }
+.wheel-needle > * { transition: stroke 0.3s ease, fill 0.3s ease; }
+
+.wheel-art { transform: translate(-50%, -58%); transition: transform 0.45s cubic-bezier(0.3, 1.5, 0.5, 1), left 0.45s cubic-bezier(0.3, 1.5, 0.5, 1), top 0.45s cubic-bezier(0.3, 1.5, 0.5, 1), opacity 0.3s ease; }
+.wheel-label { transition: opacity 0.2s ease; }
+.wheel-art[data-on="true"] .wheel-label { opacity: 0; }
+@media (max-width: 639px) { .wheel-art { transform: translate(-50%, -50%); } }
+.wheel-art[data-aimed="true"] .art { color: var(--text); }
+.wheel-art[data-on="true"] { transform: translate(-50%, -50%) scale(1.17); }
+.wheel-art[data-on="true"] .art { --art-live: #130b2b; }
+
+/* The cursor cat steps aside while you aim, so it does not sit on the drawings */
+body:has(.wheel-slice:hover) .cursor-cat { opacity: 0 !important; }
+
+/* Closed: everything waits inside the hub */
+.wheel[data-open="false"] .wheel-slice { transform: scale(0.35) rotate(-50deg) !important; opacity: 0; }
+.wheel[data-open="false"] .wheel-art { transform: translate(-50%, -50%) scale(0.2); opacity: 0; }
+
+/* ── The panel ── */
+.project-panel { transition: opacity 0.25s ease; }
+.project-panel[data-dim="true"] { opacity: 0.4; }
+.project-enter { animation: project-enter 0.45s ease both; }
+.project-enter .project-screen { animation: project-screen 0.7s cubic-bezier(0.35, 0, 0.3, 1) both; }
+@keyframes project-enter { from { opacity: 0; transform: translateY(10px); } }
+@keyframes project-screen { from { clip-path: circle(0% at 100% 50%); } to { clip-path: circle(125% at 100% 50%); } }
